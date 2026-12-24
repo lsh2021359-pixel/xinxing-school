@@ -130,14 +130,17 @@ const archivedStory=p=>archivedIds.has(p.id);
 export const websitePostDate=p=>p.id!=='ccnu'&&archivedStory(p)?'2026-12-24':p.date;
 const byMonth=new Set(['holiday-stories','nanshan-weekend','transfer-spring','teachers-day','autumn-opening','traffic-safety']);
 const topicOf=p=>p.topic||storyTopics[p.id]||p.category;
-const storyDate=p=>byMonth.has(p.id)?p.date.slice(0,7):p.date;
-const newsItems=()=>posts.filter(p=>p.category==='校园新闻'||p.id==='transfer-spring');
+const isChronicle=p=>p?.category==='新星纪事';
+const storyDate=p=>p.eventDate||(p.id==='ccnu'?'2026-11-27':byMonth.has(p.id)?p.date.slice(0,7):p.date);
+const byDate=(a,b)=>storyDate(b).localeCompare(storyDate(a));
+const schoolNews=()=>posts.filter(p=>p.category==='校园新闻'||p.eventDate).sort(byDate);
+const newsItems=()=>posts.filter(p=>p.category==='校园新闻'||p.eventDate||p.id==='transfer-spring').sort(byDate);
 // Official account reprints are rendered on the server. Only text and verified media paths
 // cross from the publishing archive. No embedded source markup runs on the site.
 function wxCollection(){
-  const articles=posts.filter(p=>p.wx);
+  const articles=posts.filter(isChronicle);
   const priority=['story-poetry','story-chongyang','story-october-meeting'];
-  const rank=p=>priority.includes(p.id)?priority.indexOf(p.id):['招生回顾','往期通知','校园食谱'].includes(p.topic)?5:4;
+  const rank=p=>p.eventDate?-2:p.id==='story-defense-curriculum'?-1:priority.includes(p.id)?priority.indexOf(p.id):['招生回顾','往期通知','校园食谱'].includes(p.topic)?5:4;
   articles.sort((a,b)=>rank(a)-rank(b));
   const topics=['全部',...new Set(articles.map(p=>p.topic))];
   if(!articles.length)return '<div class="empty">'+more('news','查看校园动态')+'</div>';
@@ -146,7 +149,7 @@ function wxCollection(){
     <label hidden>${icon('search',19)}<input type="search" maxlength="80" aria-label="在新星纪事中搜索" placeholder="搜索文章标题"></label></div>
     <div class="news-topics" hidden role="group" aria-label="按主题阅读">${topics.map((name,i)=>`<button type="button" data-topic="${esc(name)}" aria-pressed="${!i}">${esc(name)}</button>`).join('')}</div>
     <div class="wx-grid">${articles.map(p=>`<a href="${href('post/'+p.id)}" class="wx-card" data-section="${esc(p.topic)}">
-      <div class="wx-thumb">${pic(p.image)}</div><div class="wx-intro"><small>${esc(p.topic)}<i></i>${p.pictures} 幅图</small>
+      <div class="wx-thumb">${pic(p.image)}</div><div class="wx-intro"><small>${esc(p.topic)}<i></i>${p.eventDate?dateText(p):p.capture?'长图与文字':p.pictures+' 幅图'}</small>
       <h3>${esc(p.title)}</h3></div></a>`).join('')}</div>
     <div class="wx-nothing" role="status" hidden>当前分类下没有匹配的文章，请更换关键词或选择“全部”。</div>
   </div>`;
@@ -177,13 +180,15 @@ function wxBody(p){
       start+=pair?2:1;
     }
   }
-  for(const [i,[kind,value,w,h,alt]] of p.blocks.entries()){
+  for(const [i,[kind,value,w,h,alt,mobile]] of p.blocks.entries()){
     if(kind==='img'){
       n++;
       const art=w<=275||w/h>3.2;
-      const solo=art||h/w>1.65||w===h||w<460;
+      const solo=art||h/w>1.65||w===h||w<460||!!mobile;
       const label=esc(alt||p.title+' · 图 '+n);
-      const image=`<a class="wx-photo${art?' wx-ornament':''}" href="${esc(value)}" target="_blank" rel="noopener" aria-label="查看原图 · ${label}"><img src="${esc(value)}" alt="${label}" width="${w}" height="${h}" decoding="async" ${n>1?'loading="lazy"':''}></a>`;
+      const photo=`<img src="${esc(value)}" alt="${label}" width="${w}" height="${h}" decoding="async" ${n>1?'loading="lazy"':''}>`;
+      const media=mobile?`<picture><source media="(max-width:600px)" srcset="${esc(mobile[0])}" width="${mobile[1]}" height="${mobile[2]}">${photo}</picture>`:photo;
+      const image=`<a class="wx-photo${art?' wx-ornament':''}" href="${esc(value)}" target="_blank" rel="noopener" aria-label="查看原图 · ${label}">${media}</a>`;
       if(solo)flush();
       run.push(image);
       if(solo)flush();
@@ -195,6 +200,8 @@ function wxBody(p){
     }else if(kind==='transcript'){
       out.push('<details class="wx-text"><summary>阅读文字版</summary>'+value.map(line=>'<p>'+esc(line)+'</p>').join('')+'</details>');
     }else if(kind==='cap')out.push('<div class="wx-caption">'+esc(value)+'</div>');
+    else if(kind==='sub')out.push('<h3>'+esc(value)+'</h3>');
+    else if(kind==='point')out.push('<div class="wx-point">'+esc(value)+'</div>');
     else if(kind==='num')out.push('<div class="wx-number">'+esc(value)+'</div>');
     else if(kind==='h'&&!/^(END|广州市增城区新星学校|增城区新星学校|诚邀学子共赴知识之旅|扫码|咨询|招生热线|招生电话|新星教育集团|学校地址|第.+周食谱)/.test(value))
       out.push('<h2>'+esc(value)+'</h2>');
@@ -202,27 +209,31 @@ function wxBody(p){
     else out.push('<p>'+esc(value)+'</p>');
   }
   flush();
+  if(p.capture){
+    const image=out.pop();
+    return `<details class="wx-text"><summary>阅读文字版</summary>${out.join('')}</details>${image}`;
+  }
   return out.join('');
 }
 function wxArticle(p){
-  const all=posts.filter(row=>row.wx&&row.topic===p.topic);
+  const all=posts.filter(row=>isChronicle(row)&&row.topic===p.topic);
   const next=all[(all.indexOf(p)+1)%all.length];
   const old=p.topic==='招生回顾'?'本文所述报名期已结束，请勿使用文中登记二维码。':
       p.topic==='往期通知'?'这是往期通知，文中时间和安排仅供回顾。':
       p.topic==='校园食谱'?'这是往期食谱，供家长了解学校膳食。':'本文为往期报道，文中时间、二维码和联系方式请以最新公告为准。';
-  const original=outside(p.wx,'查看原文','wx-original');
+  const original=p.wx?outside(p.wx,'查看原文','wx-original'):'';
   const dated=['招生回顾','往期通知','校园食谱'].includes(p.topic);
   const note=`<div class="wx-note">${old} ${activeIntake()?springLink('2027 年春季插班登记 ↗'):link('admissions','最新招生信息 ↗')}</div>`;
   return `<article class="wrap report wx-story">
     <div class="trail">${link('home','首页')}<span>/</span>${link('news','校园动态')}<span>/</span>${link('chronicles','新星纪事')}</div>
     <div class="report-head">
-      <div class="report-label">${esc(p.topic)}<i></i>往期回顾</div>
+      <div class="report-label">${esc(p.topic)}<i></i>${p.eventDate?'校园报道':p.id==='story-defense-curriculum'?'课程纪实':'往期回顾'}</div>
       <h1>${esc(p.title)}</h1>
-      <div class="wx-credit"><span>${school}</span></div>
+      <div class="wx-credit"><span>${school}</span>${p.eventDate||p.originalDate?`<span>${p.eventDate?'活动时间':'原文发布'}　<time datetime="${p.eventDate||p.originalDate}">${(p.eventDate||p.originalDate).replaceAll('-','.')}</time></span>`:''}</div>
     </div>
     <div class="wx-layout">
       <div class="wx-main">
-        ${dated?note:''}<div class="wx-copy">${wxBody(p)}</div>${dated?'':note}
+        ${dated?note:''}<div class="wx-copy">${wxBody(p)}</div>${dated||p.eventDate?'':note}
         <div class="wx-end">${more('chronicles','返回新星纪事')}${original}</div>
       </div>
       <aside class="wx-side" aria-label="延伸阅读">
@@ -236,7 +247,14 @@ function wxArticle(p){
 function journal(){
   const items=newsItems();
   const topics=['全部',...new Set(items.map(topicOf))];
-  return `<div class="editions"><div class="news-topics" role="group" aria-label="按主题阅读" hidden>${topics.map((name,i)=>`<button type="button" data-topic="${esc(name)}" aria-pressed="${i===0}">${esc(name)}</button>`).join('')}</div>
+  return `<div class="editions news-index as-list">
+      <div class="news-tools"><h2>校园动态</h2>
+        <div class="layouts" role="group" aria-label="显示方式" hidden>
+         <button type="button" data-layout="list" aria-pressed="true"><i aria-hidden="true"></i>列表</button>
+         <button type="button" data-layout="grid" aria-pressed="false"><i aria-hidden="true"></i>图文</button>
+        </div>
+      </div>
+      <div class="news-topics" role="group" aria-label="按主题阅读" hidden>${topics.map((name,i)=>`<button type="button" data-topic="${esc(name)}" aria-pressed="${i===0}">${esc(name)}</button>`).join('')}</div>
       <div class="cards">${items.map(p=>`<div class="issue" data-section="${esc(topicOf(p))}">${tile(p)}</div>`).join('')}</div></div>`;
 }
 function storyNav(p,sections){
@@ -268,7 +286,7 @@ function feature(p){
   return `<article class="wrap report${current?' spring-article':''}">
     <div class="trail">${link('home','首页')}<span>/</span>${link(trail,trail==='news'?'校园动态':'招生入学')}<span>/</span>${current?'春季插班':esc(topicOf(p))}</div>
     <div class="report-head">
-      <div class="report-label">${esc(topicOf(p))}<i></i><span${current?' hidden':''}>${byMonth.has(p.id)?'稿件月份':p.id==='ccnu'?'报道日期':'活动日期'}　<time datetime="${storyDate(p)}">${dateText(p)}</time></span>${websitePostDate(p)!==p.date?`<span>官网发布　<time datetime="${websitePostDate(p)}">${websitePostDate(p).replaceAll('-','.')}</time></span>`:''}</div>
+      <div class="report-label">${esc(topicOf(p))}<i></i><span${current?' hidden':''}>${byMonth.has(p.id)?'稿件月份':'活动日期'}　<time datetime="${storyDate(p)}">${dateText(p)}</time></span>${websitePostDate(p)!==p.date?`<span>官网发布　<time datetime="${websitePostDate(p)}">${websitePostDate(p).replaceAll('-','.')}</time></span>`:''}</div>
       <h1>${current?esc(p.title).split('｜').map(t=>'<span class="spring-title">'+t+'</span>').join('<span class="spring-divider">｜</span>'):esc(p.title)}</h1>
       <p>${esc(p.summary)}</p>
     </div>
@@ -454,11 +472,33 @@ function list(items){
 function cards(items){
   return items.length?`<div class="cards">${items.map(tile).join('')}</div>`:list([]);
 }
+const recentTitles={
+  'story-campus-visit':'郭珈霖走进新星学校，看望儿时的园长',
+  'family-meetings':'七场家长会，带回一份孩子的进步清单',
+  'story-math-day':'小学部数学游园，孩子们在操场闯关',
+  'story-teachers-nov':'11月教师会聚焦班级管理与课堂实践',
+  'ccnu':'华中师范大学教育学院实习实践基地落户新星',
+  'midterm-awards':'中学部举行期中表彰大会',
+  'class-routines':'一年级开展常规训练评比',
+  'story-sports-day':'两天的校运会，赛道内外的精彩瞬间'
+};
+function recentNews(){
+  const items=schoolNews();
+  const lead=items.find(p=>p.id==='seeing');
+  const recent=items.filter(p=>p!==lead).slice(0,8);
+  const feature=lead?link('post/'+lead.id,`
+    <div class="recent-cover">${pic(lead.image||'/images/paper.webp')}</div>
+    <div class="recent-label">美育专栏 <i></i> <time datetime="${lead.date}">${dateText(lead)} 发布</time></div>
+    <h3>${esc(lead.title)}</h3>`,'recent-feature'):'';
+  const feed=`<ol class="recent-list" aria-label="近期校园动态">${recent.map(p=>`<li>${link('post/'+p.id,
+    `<time datetime="${storyDate(p)}">${dateText(p)}</time><span class="recent-title">${esc(recentTitles[p.id]||p.title)}</span>${icon('next',17)}`)}</li>`).join('')}</ol>`;
+  return `<div class="recent-columns">${feature}${feed}</div>`;
+}
 function newsBlock(category='校园新闻'){
   const isNews=category==='校园新闻';
-  return `<div class="section-head">${heading('校园动态','Campus News')}
+  return `<div class="section-head">${heading('近期动态','Campus News')}
    <div class="tabs">${['校园新闻','通知公告'].map(n=>`<button data-tab="${n}" aria-pressed="${category===n}">${n}</button>`).join('')}${more(isNews?'news':'notices','全部动态')}</div></div>
-   ${(isNews?cards:list)(by(category).slice(0,3))}${isNews&&posts.some(p=>p.wx)?'<div class="wx-home">'+more('chronicles','浏览新星纪事')+'</div>':''}`;
+   ${isNews?recentNews():list(by(category).slice(0,3))}${isNews&&posts.some(isChronicle)?'<div class="wx-home">'+more('chronicles','浏览新星纪事')+'</div>':''}`;
 }
 function gallery(limit){
   const data=works().slice(0,limit);
@@ -547,11 +587,10 @@ function invite(){
 }
 function home(){
   slide=0;
-  return springStrip()+hero()+overview()+lesson()+pathways()+
+  return springStrip()+hero()+`<section id="recent" class="wrap block news-block">${newsBlock()}</section>`+overview()+lesson()+pathways()+
     `<section class="wrap block reel"><div class="section-head">${heading('校园生活','School Life')}${more('films','新星影像馆')}</div>
     ${shelf('校园生活影片',filmGrid(['learning','beauty','space']))}
-    <div class="reel-foot">${more('life','校园生活一览')}${more('gallery','美育展厅')}</div></section>
-    <section class="wrap block news-block">${newsBlock()}</section>`+invite();
+    <div class="reel-foot">${more('life','校园生活一览')}${more('gallery','美育展厅')}</div></section>`+invite();
 }
 
 
@@ -734,9 +773,14 @@ function updateShelf(wrap,move=0){
 }
 function enhanceContent(){
   mountCarousel();
+  for(const picture of $$('.wx-photo picture')){
+    const photo=$('img',picture), update=()=>{if(photo.currentSrc)picture.closest('a').href=photo.currentSrc};
+    photo.addEventListener('load',update);
+    update();
+  }
   const filter=$('.wx-bar label');
   if(filter){filter.hidden=false;$('input',filter).addEventListener('input',wxFilter)}
-  $$('.news-topics,.report .toc').forEach(el=>el.hidden=false);
+  $$('.news-topics,.layouts,.report .toc').forEach(el=>el.hidden=false);
   const reader=$('.reader');
   if(reader)setLetterPage(reader,0,false,true);
   const current=$('.trail .selected');
@@ -834,7 +878,7 @@ function content(key){
   case 'magazine': return `<div class="journal"><h2>《星坐标》封面选登</h2><p>七期校刊，450 余份作品。这里选取其中六期封面，沿着一幅幅画，回看同学们的校园记忆。</p>${shelf('校刊封面',`<div class="covers">${[1,2,3,4,5,6].map(n=>imageOf('issue'+n,'《星坐标》校刊封面选登 '+n)).join('')}</div>`)}</div>`;
   case 'films':return filmsPage();
   case 'chronicles':return springHighlight()+wxCollection();
-  case 'news':return springHighlight()+(posts.some(p=>p.wx)?'<div class="wx-entry">'+more('chronicles','新星纪事 · '+posts.filter(p=>p.wx).length+' 篇')+'</div>':'')+journal();
+  case 'news':return springHighlight()+(posts.some(isChronicle)?'<div class="wx-entry">'+more('chronicles','新星纪事 · '+posts.filter(isChronicle).length+' 篇')+'</div>':'')+journal();
   case 'notices':return springHighlight()+list(by('通知公告'));
   case 'parents':
   case 'admissions':
@@ -867,7 +911,7 @@ function paragraphs(value){
   }).join('');
 }
 function article(p){
-  if(p.wx)return wxArticle(p);
+  if(isChronicle(p))return wxArticle(p);
   if(archivedStory(p)||/^## /m.test(p.body))return feature(p);
   const group=sections[p.category];
   return `<article class="wrap"><div class="trail">${link('home','首页')}<span>/</span>${link(group,p.category)}</div>
@@ -955,14 +999,14 @@ export function renderSite(template,path,rows,site,{directory=false,information}
       ...(layout.questions?{mainEntity:layout.questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}:{}),
       ...(item?{headline:item.title,datePublished:websitePostDate(item),articleSection:topicOf(item),author:org,mainEntityOfPage:url}:{} )}
   ]};
-  const searchTitle=item?.wx?'新星纪事 · '+item.title+' · '+school:item?.id==='ccnu'?'华中师范大学教育学院实习实践基地落户'+school:
+  const searchTitle=isChronicle(item)?'新星纪事 · '+item.title+' · '+school:item?.id==='ccnu'?'华中师范大学教育学院实习实践基地落户'+school:
     item?.id==='fee'?school+'学费及住宿费标准（2025年秋季起）':
     item?.id==='policy'?'2026年增城区招生方案 · '+school:
     item?.id==='plan'?'2026学年小学和初中招生计划 · '+school:
     item?.id==='transfer-spring'?'2027年春季插班生登记（一至八年级） · '+school:item?.id==='memorial-day'?'烈士纪念日，一朵亲手做的花 · '+school:page.title;
   const fields={title:esc(searchTitle),description:esc(description),structured:scriptData(structured),
     url:esc(url),type:item?'article':'website',image:esc(image),head,foot,body:layout.html??page.html,posts:scriptData(template.includes('data-search="search.json')?rows.map(p=>{
-      if(p.wx)return {id:p.id,title:p.title,category:p.category,topic:p.topic,summary:p.summary};
+      if(isChronicle(p))return {id:p.id,title:p.title,category:p.category,topic:p.topic,summary:p.summary,eventDate:p.eventDate,image:p.eventDate?p.image:undefined};
       if(p.category==='美育作品')return p;
       const {body,...summary}=p;
       return summary;
@@ -1088,6 +1132,12 @@ document.addEventListener('click',e=>{
     if(el.hash===(location.hash||'#home')){e.preventDefault();main.focus({preventScroll:true});scrollTo(0,0)}
   }
   const {action,slide:target,tab,art,read,shift,topic,chapter}=el.dataset;
+  if(el.dataset.layout){
+    const index=el.closest('.news-index');
+    index.classList.toggle('as-list',el.dataset.layout==='list');
+    $$('[data-layout]',index).forEach(btn=>btn.setAttribute('aria-pressed',String(btn===el)));
+    return;
+  }
   if(topic){
     const root=el.closest('.editions');
     $$('[data-topic]',root).forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
