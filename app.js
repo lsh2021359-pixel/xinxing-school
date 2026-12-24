@@ -212,7 +212,7 @@ function wxArticle(p){
       p.topic==='校园食谱'?'这是往期食谱，供家长了解学校膳食。':'本文为往期报道，文中时间、二维码和联系方式请以最新公告为准。';
   const original=outside(p.wx,'查看原文','wx-original');
   const dated=['招生回顾','往期通知','校园食谱'].includes(p.topic);
-  const note=`<div class="wx-note">${old} ${link('admissions','最新招生信息 ↗')}</div>`;
+  const note=`<div class="wx-note">${old} ${activeIntake()?springLink('2027 年春季插班登记 ↗'):link('admissions','最新招生信息 ↗')}</div>`;
   return `<article class="wrap report wx-story">
     <div class="trail">${link('home','首页')}<span>/</span>${link('news','校园动态')}<span>/</span>${link('chronicles','新星纪事')}</div>
     <div class="report-head">
@@ -263,14 +263,16 @@ function feature(p){
     return paragraphs(block);
   }).join('');
   const trail=p.category==='招生入学'?'admissions':'news';
-  const extra=p.id==='transfer-spring'?`<section class="story-phone"><h2>招生咨询</h2>${contactLinks()}${more('admissions','查看入学流程')}</section>`:'';
-  return `<article class="wrap report">
-    <div class="trail">${link('home','首页')}<span>/</span>${link('news','校园动态')}<span>/</span>${esc(topicOf(p))}</div>
+  const current=p.id===springIntake.slug&&activeIntake();
+  const extra=current?springEnd():'';
+  return `<article class="wrap report${current?' spring-article':''}">
+    <div class="trail">${link('home','首页')}<span>/</span>${link(trail,trail==='news'?'校园动态':'招生入学')}<span>/</span>${current?'春季插班':esc(topicOf(p))}</div>
     <div class="report-head">
-      <div class="report-label">${esc(topicOf(p))}<i></i><span>${byMonth.has(p.id)?'稿件月份':p.id==='ccnu'?'报道日期':'活动日期'}　<time datetime="${storyDate(p)}">${dateText(p)}</time></span>${websitePostDate(p)!==p.date?`<span>官网发布　<time datetime="${websitePostDate(p)}">${websitePostDate(p).replaceAll('-','.')}</time></span>`:''}</div>
-      <h1>${esc(p.title)}</h1>
+      <div class="report-label">${esc(topicOf(p))}<i></i><span${current?' hidden':''}>${byMonth.has(p.id)?'稿件月份':p.id==='ccnu'?'报道日期':'活动日期'}　<time datetime="${storyDate(p)}">${dateText(p)}</time></span>${websitePostDate(p)!==p.date?`<span>官网发布　<time datetime="${websitePostDate(p)}">${websitePostDate(p).replaceAll('-','.')}</time></span>`:''}</div>
+      <h1>${current?esc(p.title).split('｜').map(t=>'<span class="spring-title">'+t+'</span>').join('<span class="spring-divider">｜</span>'):esc(p.title)}</h1>
       <p>${esc(p.summary)}</p>
     </div>
+    ${current?springPanel():''}
     <div class="report-body">
       <div class="reading">
         ${p.image?`<figure class="lead-photo">${pic(p.image,p.id==='autumn-opening'?'新星学校校园全景':p.title,true)}</figure>`:''}
@@ -299,6 +301,43 @@ function frame(){
     <div class="touch"><b>联系我们</b>${contactLinks()}<a href="${map}" target="_blank" rel="noopener">${icon('pin',18)}${address}</a></div></div>
     <div class="foot-base">© ${new Date().getFullYear()} ${school}<button data-action="top">回到顶部 ${icon('top',16)}</button></div></div>`;
   return {head,foot};
+}
+// The CMS article controls whether the current intake is promoted. Turn off the
+// campaign after this intake ends without removing the article from the archive.
+export const springIntake={enabled:true,slug:'transfer-spring',form:'https://v.wjx.cn/vm/YOJQDH1.aspx',
+  name:'2027年春季插班生登记',grades:'一至八年级',places:'各年级少量学位'};
+const activeIntake=()=>springIntake.enabled&&posts.some(p=>p.id===springIntake.slug&&p.category==='招生入学');
+const springLink=(label,cls='')=>link('post/'+springIntake.slug,label,cls);
+const springForm=(label='填写预登记表')=>outside(springIntake.form,label,'spring-form');
+function springStrip(){
+  if(!activeIntake())return '';
+  return `<aside class="spring-strip" aria-label="招生快讯"><div class="wrap spring-row">
+    ${springLink(`<span class="spring-seal">${spark}招生快讯</span><span class="spring-copy"><strong>${springIntake.name}</strong><span>${springIntake.grades}　·　${springIntake.places}</span></span><span class="spring-read">查看详情 ${icon('next',17)}</span>`,'spring-info')}
+    ${springForm('在线预登记')}
+  </div></aside>`;
+}
+function springHighlight(){
+  if(!activeIntake())return '';
+  return `<div class="spring-highlight">${springLink('<span>招生快讯</span><b>'+springIntake.name+'<em>一至八年级</em></b>'+icon('next',20))}</div>`;
+}
+function springPanel(full=false){
+  const title=full?'<h2>'+springIntake.name+'</h2>':'';
+  const linkToStory=full?springLink('查看招生详情'+icon('next',17),'spring-detail'):'';
+  return `<section class="spring-panel" aria-label="2027年春季插班预登记">
+    <div class="spring-apply">${title}
+      ${full?'<p>面向一至八年级，各年级少量学位。可致电招生办确认学位，预约到校参观。</p>':''}
+      <div class="spring-steps">${springForm()}${linkToStory}</div>
+      <div class="spring-hint">在问卷星表单中，请选拟入读年级的下学期，如“七年级（下）”。预登记用于学校联系家长，录取以学校通知为准。</div>
+    </div>
+    <div class="spring-calls"><strong>招生咨询与到校预约</strong>${contactLinks()}<a href="tel:13066377447">${icon('phone',18)}<span>蒋老师</span> 13066377447</a></div>
+  </section>`;
+}
+function springEnd(){
+  return `<section class="spring-end"><h2>预登记与到校咨询</h2>
+  <div class="spring-bottom"><a href="${springIntake.form}" target="_blank" rel="noopener noreferrer" aria-label="打开问卷星预登记表">${pic('/images/campus-spring-9.png','2027年春季插班生登记二维码、招生电话和学校地址')}</a>
+    <div><strong>2027 年春季 · 一至八年级</strong><p>家长可扫码或直接打开预登记表。需要确认学位、办理材料或参观时间，请联系招生办。</p>${springForm()}
+    ${contactLinks()}${more('admissions','查看入学流程与收费资料')}</div>
+  </div></section>`;
 }
 function hero(){
   return `<section class="hero" aria-label="新星校园画卷" aria-roledescription="轮播图" tabindex="0">
@@ -508,7 +547,7 @@ function invite(){
 }
 function home(){
   slide=0;
-  return hero()+overview()+lesson()+pathways()+
+  return springStrip()+hero()+overview()+lesson()+pathways()+
     `<section class="wrap block reel"><div class="section-head">${heading('校园生活','School Life')}${more('films','新星影像馆')}</div>
     ${shelf('校园生活影片',filmGrid(['learning','beauty','space']))}
     <div class="reel-foot">${more('life','校园生活一览')}${more('gallery','美育展厅')}</div></section>
@@ -794,17 +833,17 @@ function content(key){
     +sectionHead('校园影像','Campus Films','films','全部影片')+filmGrid(['poetry','defense','paper']);
   case 'magazine': return `<div class="journal"><h2>《星坐标》封面选登</h2><p>七期校刊，450 余份作品。这里选取其中六期封面，沿着一幅幅画，回看同学们的校园记忆。</p>${shelf('校刊封面',`<div class="covers">${[1,2,3,4,5,6].map(n=>imageOf('issue'+n,'《星坐标》校刊封面选登 '+n)).join('')}</div>`)}</div>`;
   case 'films':return filmsPage();
-  case 'chronicles':return wxCollection();
-  case 'news':return (posts.some(p=>p.wx)?'<div class="wx-entry">'+more('chronicles','新星纪事 · '+posts.filter(p=>p.wx).length+' 篇')+'</div>':'')+journal();
-  case 'notices':return list(by('通知公告'));
+  case 'chronicles':return springHighlight()+wxCollection();
+  case 'news':return springHighlight()+(posts.some(p=>p.wx)?'<div class="wx-entry">'+more('chronicles','新星纪事 · '+posts.filter(p=>p.wx).length+' 篇')+'</div>':'')+journal();
+  case 'notices':return springHighlight()+list(by('通知公告'));
   case 'parents':
   case 'admissions':
-    return `<section class="guide"><div class="guide-head"><div><small>小学部 · 初中部</small><h2>招生咨询</h2><p>欢迎致电了解学位、报名与来校参观安排。</p></div>${contactLinks()}</div>
+    return `<section class="guide">${activeIntake()?springPanel(true):`<div class="guide-head"><div><small>小学部 · 初中部</small><h2>招生咨询</h2><p>欢迎致电了解学位、报名与来校参观安排。</p></div>${contactLinks()}</div>`}
       <h2>选择入学阶段</h2><div class="filter">${entryLabels.map((n,i)=>`<button data-entry="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div><div id="entry" aria-live="polite">${entry(0)}</div>
       <noscript>${entryLabels.slice(1).map((n,i)=>`<h3>${n}</h3>${entry(i+1)}`).join('')}</noscript>
       <h2 id="fees">招生政策与收费资料</h2><p>${tuition.text}</p><div class="links">${outside(tuition.url,'增城区发展和改革局收费批复')}</div><p>请按入学年份核对政策。以下历史计划不代表当前剩余学位。本站不收集学生个人信息，报名请使用教育部门公布的渠道。</p>
       <div class="links">${outside(district,'增城区教育局最新通知')}${policyLink}</div>
-      ${list(posts.filter(p=>p.category==='招生入学'||p.id==='fee'))}
+      ${list(posts.filter(p=>(p.category==='招生入学'&&p.id!==springIntake.slug)||p.id==='fee'))}
       <h2>常见问题</h2>${[['小学毕业可以直接升入本校初中部吗？','校内直升涉及资格审核和办理程序，具体条件与时间请以入学当年招生政策和学校通知为准。'],['如何查询学费和住宿费？','在上方“招生政策与收费资料”中查看公开批复。实际收费项目及标准请以相应年级、入学年度的校方公示为准。'],['想了解老师如何跟进孩子的学习？','老师通过课堂练习了解孩子还有哪些疑问，晚辅时轮流进班答疑。进入初中后，老师还会指导学生使用“新星笔记”、思维导图和错题整理等方法自主复习。'],['校园开放日怎么预约？','请拨打招生办电话 '+phone+' 或联系'+teacher+' '+mobile+'，说明拟入学年级和来访人数，确认可参观的日期和入校安排。']].map(([q,a])=>`<details><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}
       <h2>到校路线</h2><p>${address}</p><div class="links">${outside(map,'打开高德地图')}${more('parents','家长指南')}${more('films','先看校园影像')}</div></section>`;
   case 'contact':
@@ -816,9 +855,9 @@ function entry(i){
   const [label,rows,dest]=[
    ['小学部',['核对入学年龄、居住地及当年民办小学报名条件，按教育部门清单准备材料。','按当年方案，在广州市义务教育学校招生报名系统选择民办小学，核对学校全称并填报志愿。','按时查询结果、确认录取，按学校通知办理注册。'],'primary'],
    ['初中部',['小学毕业生家庭先核对升学资格。本校学生请向班主任确认校内直升办理安排。','按当年政策选择适用的升学途径。需填报民办初中志愿的家庭，请按时登录市招生报名系统办理。','查看录取结果并按要求确认、注册，留意七年级入学衔接通知。'],'junior'],
-   ['学校',['2027 年春季插班生登记面向一至八年级。各年级学位有限，请先致电招生办确认拟转入年级的学位情况。','向招生老师了解审核条件、所需材料和办理时间，也可预约到校参观。','按学校与教育部门的通知办理相关手续，咨询不代表录取。'],'about']
+   ['学校',[activeIntake()?'2027 年春季招收一至八年级插班生。可先填写预登记表，也可致电招生办了解拟转入年级的学位情况。':'请先致电招生办确认拟转入年级的学位情况。','向招生老师了解审核条件、所需材料和办理时间，也可预约到校参观。','按学校与教育部门的通知办理相关手续，咨询不代表录取。'],'about']
   ][i];
-  return `<ol>${rows.map(r=>`<li>${r}</li>`).join('')}</ol>${more(dest,'了解'+label)}`;
+  return `<ol>${rows.map(r=>`<li>${r}</li>`).join('')}</ol>${i===2&&activeIntake()?springLink('阅读春季插班招生详情'+icon('next',16),'more'):more(dest,'了解'+label)}`;
 }
 
 function paragraphs(value){
@@ -885,7 +924,8 @@ export function renderSite(template,path,rows,site,{directory=false,information}
   const layout=information?information(path.slice(1),{brand,school,address,phone,mobile,teacher,contactLinks,icon,link,more,outside,eyebrow,details,intro,brush,split,row,points,facts,entry,entryLabels,district,map,heading}):frame();
   const {head,foot}=layout;
   const item=path.startsWith('/post/')&&rows.find(p=>p.id===path.slice(6));
-  const description=item?item.summary:descriptions[page.key]||page.description;
+  const promote=activeIntake()&&['/','/admissions'].includes(path);
+  const description=item?item.summary:(promote?springIntake.name+'面向一至八年级，提供预登记、招生咨询与到校预约。':'')+(descriptions[page.key]||page.description);
   const url=site+path+(directory&&path!=='/'?'/':'');
   if(path==='/parents')page.title='家长指南 · 招生咨询与到校路线 · '+school;
   const image=site+(information?'/images/xinxing.webp':page.image);
@@ -911,6 +951,7 @@ export function renderSite(template,path,rows,site,{directory=false,information}
       inLanguage:'zh-CN',isPartOf:website,about:org,publisher:org,
       ...(sources.length?{citation:sources}:{}),
       ...(path==='/about'||path==='/'?{mainEntity:org}:{}),
+      ...(promote?{significantLink:site+'/post/'+springIntake.slug+(directory?'/':'')}:{}),
       ...(layout.questions?{mainEntity:layout.questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}:{}),
       ...(item?{headline:item.title,datePublished:websitePostDate(item),articleSection:topicOf(item),author:org,mainEntityOfPage:url}:{} )}
   ]};
@@ -918,7 +959,7 @@ export function renderSite(template,path,rows,site,{directory=false,information}
     item?.id==='fee'?school+'学费及住宿费标准（2025年秋季起）':
     item?.id==='policy'?'2026年增城区招生方案 · '+school:
     item?.id==='plan'?'2026学年小学和初中招生计划 · '+school:
-    item?.id==='transfer-spring'?'2027年春季插班咨询 · '+school:item?.id==='memorial-day'?'烈士纪念日，一朵亲手做的花 · '+school:page.title;
+    item?.id==='transfer-spring'?'2027年春季插班生登记（一至八年级） · '+school:item?.id==='memorial-day'?'烈士纪念日，一朵亲手做的花 · '+school:page.title;
   const fields={title:esc(searchTitle),description:esc(description),structured:scriptData(structured),
     url:esc(url),type:item?'article':'website',image:esc(image),head,foot,body:layout.html??page.html,posts:scriptData(template.includes('data-search="search.json')?rows.map(p=>{
       if(p.wx)return {id:p.id,title:p.title,category:p.category,topic:p.topic,summary:p.summary};
@@ -1001,7 +1042,8 @@ function search(){
     const q=input.value.trim().toLowerCase();
     const pages=allPages.filter(([k,n])=>(n+(banners[k]?.[2]||'')+(keywords[k]||'')).includes(q));
     const clips=filmKeys.filter(k=>filmData[k].join(' ').includes(q));
-    const matches=posts.filter(p=>[p.title,p.summary,p.body,p.category,topicOf(p)].join('\n').toLowerCase().includes(q));
+    const matches=posts.filter(p=>[p.title,p.summary,p.body,p.category,topicOf(p),p.id===springIntake.slug?'招生 插班 转学 预登记 转入 一至八年级':''].join('\n').toLowerCase().includes(q));
+    if(activeIntake())matches.sort((a,b)=>Number(b.id===springIntake.slug)-Number(a.id===springIntake.slug));
     out.innerHTML=!q?`<p>常用入口</p><div class="links">${['parents','admissions','primary','junior','arts','contact'].map(k=>link(k,names[k])).join('')}</div>`:
       `<p>找到 ${pages.length+matches.length+clips.length} 条结果</p>${pages.map(([k,n])=>more(k,n)).join('')}${matches.map(p=>more('post/'+p.id,esc(p.title))).join('')}${clips.map(id=>filmButton(id,filmData[id][0],'search-film')).join('')}${!pages.length&&!matches.length&&!clips.length?'<p>请换个关键词试试，例如「美育」或「招生」。</p>':''}`;
   }
