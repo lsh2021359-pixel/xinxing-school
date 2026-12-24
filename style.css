@@ -821,4 +821,22 @@ figure{margin:0}
 }
 /* Mobile background textures also wait for the first visit to a slide. */
 .painting:not(.ready){background-image:none}
+.school-records{margin:var(--space,72px) 0}
+.school-records h2{font:700 clamp(24px,2.2vw,38px)/1.5 var(--serif);color:var(--ink);margin:12px 0 20px}
+.coverage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%}
+.coverage article{padding:24px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start}
+.coverage h3{font:700 clamp(18px,1.4vw,23px)/1.6 var(--serif);color:var(--blue);margin:10px 0}
+.coverage p{text-indent:2em;color:#415469;line-height:1.95;margin:0 0 14px}
+.coverage .more{margin-top:auto;gap:10px;font-size:15px}
+.coverage small{color:#715528;font-size:14px}
+@media(max-width:760px){.coverage{display:block}.coverage p{font-size:15px}.coverage small{font-size:13px}.coverage article{padding:18px 0}.school-records h2{margin-bottom:10px}}
+.school-calls{display:grid;gap:8px;justify-items:stretch;min-width:max-content}
+.school-calls a,.invitation .school-calls a+a{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.school-calls a span{font:500 15px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.05em}
+.invitation .school-calls a,.invitation .school-calls a+a{font:21px/1.5 Georgia,serif}
+.touch .school-calls a span{font-size:14px}
+.hotline .school-calls{display:flex;gap:12px 24px;flex-wrap:wrap;min-width:0}
+.guide-head .school-calls a{justify-self:stretch}
+.contact .school-calls a{margin:0;min-height:34px}
+@media(max-width:880px){.guide-head{flex-wrap:wrap}.invitation .school-calls a,.invitation .school-calls a+a{font-size:18px}.school-calls a span{font-size:14px}}
 
