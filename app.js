@@ -101,7 +101,86 @@ const pad = n => String(n).padStart(2,'0');
 let posts=[],slide=0,lightIndex=0,originFocus,failed=false;
 const by = category => posts.filter(p=>p.category===category);
 const works = () => by('美育作品').filter(p=>p.image);
-const dateText = p=>p.date.replaceAll('-','.');
+// Topic and event month belong to the story. They need not match the date the website first hosted it.
+const storyTopics={
+  "learning-motivation": "教师成长",
+  "forest-study": "校园生活",
+  "memorial-day": "校园生活",
+  "growing-up": "家校共育",
+  "poetry-contest": "教育教学",
+  "october-teachers": "教师成长",
+  "class-routines": "教育教学",
+  "holiday-stories": "校园生活",
+  "nanshan-weekend": "教师成长",
+  "september-growth": "教育教学",
+  "midterm-awards": "教育教学",
+  "family-meetings": "家校共育",
+  "ccnu": "教育教学",
+  "transfer-spring": "招生入学",
+  "teachers-day": "教师成长",
+  "traffic-safety": "校园生活",
+  "autumn-opening": "校园生活",
+  "transition": "校园生活",
+  "softball": "校园生活",
+  "visitors": "校园生活",
+  "seeing": "教育教学"
+};
+const archivedIds=new Set(["learning-motivation","forest-study","memorial-day","growing-up","poetry-contest","october-teachers","class-routines","holiday-stories","nanshan-weekend","september-growth","midterm-awards","family-meetings","ccnu","transfer-spring","teachers-day","traffic-safety","autumn-opening"]);
+const archivedStory=p=>archivedIds.has(p.id);
+export const websitePostDate=p=>p.id!=='ccnu'&&archivedStory(p)?'2026-12-24':p.date;
+const byMonth=new Set(['holiday-stories','nanshan-weekend','transfer-spring','teachers-day','autumn-opening','traffic-safety']);
+const topicOf=p=>storyTopics[p.id]||p.category;
+const storyDate=p=>byMonth.has(p.id)?p.date.slice(0,7):p.date;
+const newsItems=()=>posts.filter(p=>p.category==='校园新闻'||p.id==='transfer-spring');
+function journal(){
+  const items=newsItems();
+  const topics=['全部',...new Set(items.map(topicOf))];
+  return `<div class="editions"><div class="news-topics" role="group" aria-label="按主题阅读" hidden>${topics.map((name,i)=>`<button type="button" data-topic="${esc(name)}" aria-pressed="${i===0}">${esc(name)}</button>`).join('')}</div>
+      <div class="cards">${items.map(p=>`<div class="issue" data-section="${esc(topicOf(p))}">${tile(p)}</div>`).join('')}</div></div>`;
+}
+function storyNav(p,sections){
+  const related=newsItems().filter(row=>row.id!==p.id);
+  const chosen=[...related.filter(row=>topicOf(row)===topicOf(p)),...related.filter(row=>topicOf(row)!==topicOf(p))].slice(0,3);
+  return `<aside class="story-side">
+    ${sections.length>1?`<section class="toc" hidden><h2>本文导读</h2>${sections.map((name,i)=>`<button type="button" data-chapter="${i+1}">${esc(name)}</button>`).join('')}</section>`:''}
+    <section class="also"><h2>相关阅读</h2>${chosen.map(row=>link('post/'+row.id,esc(row.title))).join('')}${more('news','全部校园动态')}</section>
+  </aside>`;
+}
+function feature(p){
+  const sections=[];
+  const body=p.body.split(/\n{2,}/).map(value=>{
+    const block=value.trim();
+    const picture=block.match(/^!\[([^\]\n]+)\]\((\/images\/campus-[a-z]+-\d+\.jpg)\)$/);
+    if(picture)return `<figure>${pic(picture[2],picture[1])}<figcaption>${esc(picture[1])}</figcaption></figure>`;
+    if(block.startsWith('## ')){
+      const label=block.slice(3);
+      sections.push(label);
+      return `<h2 id="chapter-${sections.length}" tabindex="-1">${esc(label)}</h2>`;
+    }
+    if(block.startsWith('### '))return '<h3>'+esc(block.slice(4))+'</h3>';
+    if(block.startsWith('> '))return '<blockquote>'+esc(block.slice(2))+'</blockquote>';
+    return paragraphs(block);
+  }).join('');
+  const trail=p.category==='招生入学'?'admissions':'news';
+  const extra=p.id==='transfer-spring'?`<section class="story-phone"><h2>招生咨询</h2>${contactLinks()}${more('admissions','查看入学流程')}</section>`:'';
+  return `<article class="wrap report">
+    <div class="trail">${link('home','首页')}<span>/</span>${link('news','校园动态')}<span>/</span>${esc(topicOf(p))}</div>
+    <div class="report-head">
+      <div class="report-label">${esc(topicOf(p))}<i></i><time datetime="${storyDate(p)}">${dateText(p)}</time></div>
+      <h1>${esc(p.title)}</h1>
+      <p>${esc(p.summary)}</p>
+    </div>
+    <div class="report-body">
+      <div class="reading">
+        ${p.image?`<figure class="lead-photo">${pic(p.image,p.id==='autumn-opening'?'新星学校校园全景':p.title,true)}</figure>`:''}
+        ${body}${extra}
+        <div class="end">${more(trail,trail==='news'?'返回校园动态':'返回招生入学')}</div>
+      </div>
+      ${storyNav(p,sections)}
+    </div>
+  </article>`;
+}
+const dateText = p=>storyDate(p).replaceAll('-','.');
 const heading = (cn,en) => `<div class="heading"><h2>${cn}</h2><span>${en}</span></div>`;
 
 function navItem([k,label]){
@@ -227,7 +306,7 @@ function mountCarousel(){
 }
 function step(n){carousel?.step(n)}
 function tile(p){
-  return link('post/'+p.id,`<div class="photo">${p.image?pic(p.image):img('library')}</div><div class="meta">${esc(p.category)}<i></i><time>${dateText(p)}</time></div><h3>${esc(p.title)}</h3>`,'tile');
+  return link('post/'+p.id,`<div class="photo">${p.image?pic(p.image):img('library')}</div><div class="meta">${esc(topicOf(p))}<i></i><time datetime="${storyDate(p)}">${dateText(p)}</time></div><h3>${esc(p.title)}</h3>`,'tile');
 }
 function list(items){
   return items.length?`<div class="list">${items.map(p=>link('post/'+p.id,`<time>${dateText(p)}</time><span><b>${esc(p.title)}</b><small>${esc(p.summary)}</small></span>${icon('next')}`)).join('')}</div>`:`<p class="empty">${failed?'内容暂时无法加载，请刷新重试。':'本栏目暂无新内容。'}</p>`;
@@ -362,7 +441,12 @@ function points(rows){
 }
 const policyLink = outside(scheme,'2026 年增城区招生方案');
 const postLink=(id,label)=>posts.some(p=>p.id===id)?more('post/'+id,label):'';
-function postList(name){return by(name).length?list(by(name)):''}
+function postList(name){
+  const features={'小学部':['class-routines','poetry-contest','autumn-opening'],'初中部':['midterm-awards','september-growth','growing-up'],'教师风采':['learning-motivation','october-teachers','family-meetings']};
+  const extra=(features[name]||[]).map(id=>posts.find(row=>row.id===id)).filter(Boolean);
+  const items=[...by(name),...extra];
+  return items.length?list(items):'';
+}
 const enrol=()=>`<div class="adstrip"><div><h3>入读新星</h3><p>了解报名流程、入学政策与到校咨询方式。</p></div>${more('admissions','招生入学')}</div>`;
 // 完整采用校方公众号版新年家书。每组按原稿的自然段分页。
 const letterPages = [
@@ -489,6 +573,7 @@ function updateShelf(wrap,move=0){
 }
 function enhanceContent(){
   mountCarousel();
+  $$('.news-topics,.report .toc').forEach(el=>el.hidden=false);
   const reader=$('.reader');
   if(reader)setLetterPage(reader,0,false,true);
   const current=$('.trail .selected');
@@ -509,7 +594,7 @@ function content(key){
   switch(key){
   case 'about':
     return split('xinxing','学校简介',`<p>${intro}</p><p>${details}</p><p>校园建筑面积 21,538 平方米。小学部设 42 个教学班，初中部设 12 个教学班。</p>${filmButton('promo','观看学校宣传片')}`)+facts()
-    +`<div class="ideals">${eyebrow('育人宗旨')}<h2>“六个一”培养目标</h2><div>${['一副好身体','一手好字','一副好口才','一项特长','一份优异的成绩单','一双能发现美的眼睛'].map((v,i)=>`<span><i>0${i+1}</i>${v}</span>`).join('')}</div><p>校风　·　做最好的自己，做最真实的自己</p></div>`
+    +`<div class="ideals">${eyebrow('育人宗旨')}<h2>“六个一”培养目标</h2><div>${['一副好身体','一手好字','一副好口才','一项好特长','一份优异的成绩单','一双能发现美的眼睛'].map((v,i)=>`<span><i>0${i+1}</i>${v}</span>`).join('')}</div><p>校风　·　做最好的自己，做最真实的自己</p></div>`
     +row('study','从小学到初中','小学阶段，孩子从倾听、阅读、书写和表达练起。进入七年级，老师指导学生预习、整理笔记、制订复习计划。班主任也会留意孩子能否适应新的作息、融入班级，及时与家长沟通。',more('study','了解教育教学'),true)
     +schoolRecords()+sectionHead('我们的校园','Campus Films','campus','校园环境')+filmGrid(['promo','aerial','poetry'])+enrol();
   case 'group':
@@ -585,7 +670,7 @@ function content(key){
     +sectionHead('校园影像','Campus Films','films','全部影片')+filmGrid(['poetry','defense','paper']);
   case 'magazine': return `<div class="journal"><h2>《星坐标》封面选登</h2><p>七期校刊，450 余份作品。这里选取其中六期封面，沿着一幅幅画，回看同学们的校园记忆。</p>${shelf('校刊封面',`<div class="covers">${[1,2,3,4,5,6].map(n=>imageOf('issue'+n,'《星坐标》校刊封面选登 '+n)).join('')}</div>`)}</div>`;
   case 'films':return filmsPage();
-  case 'news':return cards(by('校园新闻'));
+  case 'news':return journal();
   case 'notices':return list(by('通知公告'));
   case 'parents':
   case 'admissions':
@@ -618,6 +703,7 @@ function paragraphs(value){
   }).join('');
 }
 function article(p){
+  if(archivedStory(p)||/^## /m.test(p.body))return feature(p);
   const group=sections[p.category];
   return `<article class="wrap"><div class="trail">${link('home','首页')}<span>/</span>${link(group,p.category)}</div>
     <div class="story"><h1>${esc(p.title)}</h1><div class="meta">${p.category}<i></i><time datetime="${esc(p.date)}">${dateText(p)}</time></div>
@@ -684,9 +770,10 @@ export function renderSite(template,path,rows,site,{directory=false,information}
       inLanguage:'zh-CN',isPartOf:website,about:org,publisher:org,
       ...(path==='/about'?{citation:references.map(r=>r.url)}:{}),
       ...(layout.questions?{mainEntity:layout.questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}:{}),
-      ...(item?{headline:item.title,datePublished:item.date,articleSection:item.category}:{} )}
+      ...(item?{headline:item.title,datePublished:websitePostDate(item),articleSection:topicOf(item)}:{} )}
   ]};
-  const fields={title:esc(page.title),description:esc(description),structured:scriptData(structured),
+  const searchTitle=item?.id==='transfer-spring'?'2027年春季插班咨询 · '+school:item?.id==='memorial-day'?'烈士纪念日，一朵亲手做的花 · '+school:page.title;
+  const fields={title:esc(searchTitle),description:esc(description),structured:scriptData(structured),
     url:esc(url),type:item?'article':'website',image:esc(image),head,foot,body:layout.html??page.html,posts:scriptData(rows)};
   return template.replace(/\{\{(\w+)\}\}/g,(_,key)=>fields[key]??'');
 }
@@ -750,7 +837,7 @@ function search(){
     const q=input.value.trim().toLowerCase();
     const pages=allPages.filter(([k,n])=>(n+(banners[k]?.[2]||'')+(keywords[k]||'')).includes(q));
     const clips=filmKeys.filter(k=>filmData[k].join(' ').includes(q));
-    const matches=posts.filter(p=>[p.title,p.summary,p.body,p.category].join('\n').toLowerCase().includes(q));
+    const matches=posts.filter(p=>[p.title,p.summary,p.body,p.category,topicOf(p)].join('\n').toLowerCase().includes(q));
     out.innerHTML=!q?`<p>常用入口</p><div class="links">${['parents','admissions','primary','junior','arts','contact'].map(k=>link(k,names[k])).join('')}</div>`:
       `<p>找到 ${pages.length+matches.length+clips.length} 条结果</p>${pages.map(([k,n])=>more(k,n)).join('')}${matches.map(p=>more('post/'+p.id,esc(p.title))).join('')}${clips.map(id=>filmButton(id,filmData[id][0],'search-film')).join('')}${!pages.length&&!matches.length&&!clips.length?'<p>请换个关键词试试，例如「美育」或「招生」。</p>':''}`;
   }
@@ -793,7 +880,16 @@ document.addEventListener('click',e=>{
     if(modal.open) modal.close();
     if(el.hash===(location.hash||'#home')){e.preventDefault();main.focus({preventScroll:true});scrollTo(0,0)}
   }
-  const {action,slide:target,tab,art,read,shift}=el.dataset;
+  const {action,slide:target,tab,art,read,shift,topic,chapter}=el.dataset;
+  if(topic){
+    const root=el.closest('.editions');
+    $$('[data-topic]',root).forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
+    $$('[data-section]',root).forEach(card=>card.hidden=topic!=='全部'&&card.dataset.section!==topic);
+  }
+  if(chapter){
+    const heading=document.getElementById('chapter-'+chapter);
+    if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'})}
+  }
   if(read)turnLetter(el.closest('.reader'),read);
   if(shift)updateShelf(el.closest('.shelf'),Number(shift));
   if(action)handlers[action](e);
