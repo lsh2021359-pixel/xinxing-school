@@ -1,0 +1,743 @@
+'use strict';
+const browser=typeof document!=='undefined';
+const offline=browser && location.protocol==='file:';
+const asset=name=>offline ? window.schoolAssets[name] : name;
+const staticBase=browser&&document.querySelector('base[data-static]')?.getAttribute('href');
+const href=key=>offline?'#'+key:staticBase?staticBase+(key==='home'?'':key+'/'):(key==='home'?'/':'/'+key);
+const $ = (selector, base = document) => base.querySelector(selector);
+const $$ = (selector, base = document) => [...base.querySelectorAll(selector)];
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const school = '广州市增城区新星学校';
+const phone = '020-82771593';
+const address = '广州市增城区新塘镇甘竹山路12号';
+const map = 'https://uri.amap.com/search?keyword='+encodeURIComponent(school)+'&city=广州';
+const district = 'https://www.zc.gov.cn/jg/qzfbm/qjyj/tzgg/';
+const scheme = district+'content/post_10790404.html';
+const paths = {
+  search:'<circle cx="10.8" cy="10.8" r="7.4"/><path d="m16.5 16.5 5 5"/>',
+  menu:'<path d="M2 5h20M2 12h20M2 19h20"/>',
+  exit:'<path d="m5 5 14 14M19 5 5 19"/>',
+  prev:'<path d="M21 12H3m7-7-7 7 7 7"/>',
+  next:'<path d="M3 12h18m-7-7 7 7-7 7"/>',
+  out:'<path d="M5 19 19 5H6m13 0v13"/>',
+  play:'<path d="M8 5v14l11-7Z" fill="currentColor"/>',
+  phone:'<path d="M4 3h4l2 5-3 2c1.5 3.4 3.9 5.4 7 7l2-3 5 2v4c-1 4-10 0-14-4S0 4 4 3Z"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+  plus:'<path d="M4 12h16M12 4v16"/>',top:'<path d="M12 21V3m-7 7 7-7 7 7"/>'
+};
+const icon = (name, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
+const spark = `<svg aria-hidden="true" class="spark" viewBox="0 0 56 52" fill="none"><path d="M15 17C16 32 15 35 3 38c12-1 14 1 16 12 0-13 3-15 13-18-13 2-13-5-17-15ZM36 1c2 17-1 20-12 24 12-1 15 3 18 14-1-14 0-16 12-21C39 20 40 12 36 1Z" fill="currentColor"/></svg>`;
+const brush = `<svg class="swoop" viewBox="0 0 244 31" aria-hidden="true"><path fill="currentColor" d="M2 19 Q106 -5 216 6L211 7L243 12L205 10L222 13L153 10Q83 11 16 24L29 19L0 24L9 20Z M38 24Q98 11 186 15 Q105 15 63 23L88 18Z"/></svg>`;
+const nav = [['home','首页'],['about','走进新星'],['study','教育教学'],['programs','特色教育'],['life','校园生活'],['news','校园动态'],['contact','联系我们'],['admissions','招生入学']];
+const extra = [['group','新星教育集团'],['chair','董事长寄语'],['history','办学历程'],['campus','校园环境'],['primary','小学部'],['junior','初中部'],['teachers','师资教研'],['outcomes','学习成果'],['arts','新星美育'],['gallery','美育展厅'],['baseball','棒垒球'],['defense','国防教育'],['community','星无界'],['magazine','星坐标校刊'],['films','新星影像馆'],['notices','通知公告']];
+const allPages = [...nav,...extra];
+const names = Object.fromEntries(allPages);
+const sections = {'小学部':'primary','初中部':'junior','教师风采':'teachers','校园新闻':'news','美育作品':'gallery','通知公告':'notices','招生入学':'admissions'};
+const groups={about:['about','group','chair','history','campus'],study:['study','primary','junior','teachers','outcomes'],programs:['programs','arts','gallery','baseball','defense','community'],life:['life','magazine','films'],news:['news','notices']};
+const parent=k=>Object.keys(groups).find(g=>groups[g].includes(k))||k;
+
+const link = (url, label, cls='') => `<a class="${cls}" href="${href(url)}">${label}</a>`;
+const outside = (url, label, cls='text-link') => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}${icon('out',16)}</a>`;
+const more = (url, text='查看更多') => link(url,text+icon('next',20),'more');
+const pic = (file, alt='', eager=false) => `<img src="${esc(asset(file.replace(/^\//,'')))}" alt="${esc(alt)}" ${eager?'':'loading="lazy"'} decoding="async">`;
+const img = (id, alt='', eager=false) => pic('images/'+id+'.webp',alt,eager);
+const brand = link('home',`<span class="mark"><img src="${asset('images/school-logo.png')}" alt=""></span><span class="name">${school}<small>GUANGZHOU ZENGCHENG XINXING SCHOOL</small></span>`,'brand');
+
+const filmData = {
+  promo: ['新星学校宣传片','02:52','school','学校概况','从校园走进课堂，再到运动场。影片中的办学数据为拍摄时记录。'],
+  aerial: ['俯瞰新星','01:59','xinxing','学校概况','从四望岗上空俯瞰校园，沿树荫走进教室和书屋。'],
+  learning: ['被认真看见的一次学习','02:05','exhibit','教育教学','在学习成果展上，听学生和老师讲述作品背后的思考。'],
+  beauty: ['美的发生','00:58','clay','艺术教育','一张纸，一只纸盒，一块泥，一束光。跟着孩子的视线，走近作品。'],
+  arts: ['以美育人','06:31','arts-17','艺术教育','从水墨长卷到陶土塑形，看老师如何陪伴孩子创作。'],
+  poetry: ['诗意的深处','02:49','poetry-45','艺术教育','走过树荫与美术小院，听课堂里的诗，看院子里的画。'],
+  space: ['星无界 · 布置逸龙湾空间','02:08','space','社区美育','在社区长廊挂起画作，把邻居每天走过的路变成展厅。'],
+  paper: ['星无界 · 非遗文化剪纸','00:47','paper-22','社区美育','孩子们和老师、家长一起，用折叠和剪刻把图案藏进红纸里。'],
+  defense: ['国防教育展示','03:39','formation','校园生活','从操场集合到小组配合，看看同学们怎样共同完成展示。']
+};
+const filmKeys=Object.keys(filmData);
+const photoPath = id=>id==='chair'?'stills/chair.jpg':
+  (['xinxing','star','studio','ball','lane','library','track','campus','hall','circle','clay','wall','paper','blue','planet'].includes(id)?'images/':'stills/')+id+'.webp';
+const imageOf=(id,alt='',eager=false)=>pic(photoPath(id),alt,eager);
+const filmButton=(id,label,cls='play-film')=>`<button class="${cls}" type="button" data-action="film" data-film="${id}"><span>${icon('play',19)}</span>${label||'观看《'+filmData[id][0]+'》'}</button>`;
+const playFilm = filmButton('beauty');
+function cover(id,cls=''){
+  const [title,duration,photo]=filmData[id];
+  return `<button class="poster ${cls}" type="button" data-action="film" data-film="${id}" aria-label="播放${title}">${imageOf(photo)}<span class="disc">${icon('play',25)}</span><span class="duration">${duration}</span></button>`;
+}
+function filmGrid(keys=filmKeys){
+  return `<div class="cinema">${keys.map(id=>{
+    const [title,,,kind,desc]=filmData[id];
+    return `<div>${cover(id)}<small>${kind}</small><h3><button data-action="film" data-film="${id}">${title}</button></h3><p>${desc}</p></div>`;
+  }).join('')}</div>`;
+}
+function filmsPage(){
+  return `<div class="filter" aria-label="按主题选择影片">${['全部影片',...new Set(filmKeys.map(k=>filmData[k][3]))].map((k,i)=>`<button data-kind="${k}" aria-pressed="${!i}">${k}</button>`).join('')}</div><div id="collection">${filmGrid()}</div>`;
+}
+function film(e){
+  const id=e.target.closest('[data-film]').dataset.film;
+  const [title,duration,photo,kind,desc]=filmData[id];
+  show('movie',title,`<video src="${asset('films/'+id+'.mp4')}" poster="${asset(photoPath(photo))}" controls autoplay playsinline aria-label="${title}"></video><div><small>${kind}　/　${duration}</small><h2>${title}</h2><p>${desc}</p>${more('films','新星影像馆')}</div>`);
+  const video=$('video',modal);
+  video.addEventListener('error',()=>{
+    const message=document.createElement('p');
+    message.textContent=offline?'影片加载失败，请确认离线预览文件和 public/films 视频文件夹仍在同一个项目中。':'影片暂时无法播放，请稍后重试。';
+    video.replaceWith(message);
+  });
+}
+
+const main = browser && $('main'), modal = browser && $('dialog');
+const heroData = [
+  ['star','发现每个孩子','身上的','星光','广州增城　 · 　九年一贯制学校',filmButton('promo','观看学校宣传片'),'两个孩子追着纸飞机跑过开满鲜花的山坡'],
+  ['studio','从一节美术课','看见','创造','新星美育　 · 　90 分钟美术课堂',more('arts','走进新星美育'),'阳光下，女孩在画布上画一条金鱼'],
+  ['ball','每一次挥棒','都是','成长','校园体育　 · 　棒垒球特色课程',more('baseball','了解棒垒球'),'绿荫下，少年在球场挥棒'],
+  ['xinxing','四望岗上','走进','新星','广州增城　 · 　甘竹山路 12 号',more('campus','漫步校园'),'新星学校航拍，林木环绕的教学楼与运动场']
+];
+const pad = n => String(n).padStart(2,'0');
+let posts=[],slide=0,lightIndex=0,originFocus,failed=false;
+const by = category => posts.filter(p=>p.category===category);
+const works = () => by('美育作品').filter(p=>p.image);
+const dateText = p=>p.date.replaceAll('-','.');
+const heading = (cn,en) => `<div class="heading"><h2>${cn}</h2><span>${en}</span></div>`;
+
+function navItem([k,label]){
+  const children=groups[k]?.slice(1);
+  if(!children)return link(k,label);
+  return `<div class="subnav">${link(k,label)}<div class="submenu">${children.map(child=>link(child,names[child])).join('')}</div></div>`;
+}
+function frame(){
+  const head=`<div class="mast-inner">${brand}<nav aria-label="主导航">${nav.map(navItem).join('')}</nav><div class="head-tools">${link("admissions","招生入学","mobile-enrol")}<button aria-label="站内搜索" data-action="search">${icon('search',23)}</button><button aria-label="全部栏目" data-action="menu">${icon('menu',24)}</button></div></div>`;
+  const foot=`<div class="wrap"><div class="foot-top"><div>${brand}<p>让爱与尊重，伴随孩子成长</p></div>
+    <div class="quick"><b>快速访问</b>${[extra[4],extra[5],extra[8],extra[14],nav[7],nav[6]].map(([k,n])=>link(k,n)).join('')}</div>
+    <div class="touch"><b>联系我们</b><a href="tel:02082771593">${icon('phone',18)}${phone}</a><a href="${map}" target="_blank" rel="noopener">${icon('pin',18)}${address}</a></div></div>
+    <div class="foot-base">© ${new Date().getFullYear()} ${school}<button data-action="top">回到顶部 ${icon('top',16)}</button></div></div>`;
+  return {head,foot};
+}
+function hero(){
+  return `<section class="hero" aria-label="新星校园画卷" aria-roledescription="轮播图" tabindex="0">
+    <div class="panels">${heroData.map(([id,,, , , ,alt],i)=>`<div class="painting ${id} ${!i?'on':''}"><img src="${asset('images/'+id+'.webp')}" alt="${alt}" fetchpriority="${i?'low':'high'}"></div>`).join('')}</div>
+    <div class="wrap hero-inner"><div class="lines" aria-live="polite">${heroText()}</div>
+    <div class="hero-foot"><div class="pager"><span class="current">01</span><div>${heroData.map((d,i)=>`<button aria-label="第 ${i+1} 幅" data-slide="${i}" aria-pressed="${i===0}"></button>`).join('')}</div><span>${pad(heroData.length)}</span></div>
+    <div class="arrows">${arrows('slide')}</div></div></div>
+    <div class="paper-edge"></div></section>`;
+}
+function arrows(id){
+  return ['prev','next'].map((key,i)=>`<button data-action="${id}-${key}" class="round" aria-label="${i?'下一幅':'上一幅'}">${icon(key,23)}</button>`).join('');
+}
+function heroText(){
+  const [,first,second,accent,context,cta]=heroData[slide];
+  return `<div class="phrase"><p class="pre">${context}</p><h1><span>${first}</span><span>${second}<em>${accent}${brush}</em></span></h1>
+    <div class="hero-actions">${cta}${link("admissions","招生咨询"+icon("next",19),"ask")}</div></div>`;
+}
+function step(n){
+  slide=(n+heroData.length)%heroData.length;
+  $$('.painting').forEach((el,i)=>el.classList.toggle('on',i===slide));
+  $$('[data-slide]').forEach((el,i)=>el.setAttribute('aria-pressed',i===slide));
+  $('.current').textContent=pad(slide+1);
+  $('.lines').innerHTML=heroText();
+}
+function tile(p){
+  return link('post/'+p.id,`<div class="photo">${p.image?pic(p.image):img('library')}</div><div class="meta">${esc(p.category)}<i></i><time>${dateText(p)}</time></div><h3>${esc(p.title)}</h3>`,'tile');
+}
+function list(items){
+  return items.length?`<div class="list">${items.map(p=>link('post/'+p.id,`<time>${dateText(p)}</time><span><b>${esc(p.title)}</b><small>${esc(p.summary)}</small></span>${icon('next')}`)).join('')}</div>`:`<p class="empty">${failed?'内容暂时无法加载，请刷新重试。':'本栏目暂无新内容。'}</p>`;
+}
+function cards(items){
+  return items.length?`<div class="cards">${items.map(tile).join('')}</div>`:list([]);
+}
+function newsBlock(category='校园新闻'){
+  const isNews=category==='校园新闻';
+  return `<div class="section-head">${heading('校园动态','Campus News')}
+   <div class="tabs">${['校园新闻','通知公告'].map(n=>`<button data-tab="${n}" aria-pressed="${category===n}">${n}</button>`).join('')}${more(isNews?'news':'notices','全部动态')}</div></div>
+   ${(isNews?cards:list)(by(category).slice(0,3))}`;
+}
+function gallery(limit){
+  const data=works().slice(0,limit);
+  return `<div class="gallery">${data.map((p,i)=>`<button class="artwork" data-art="${i}" aria-label="放大观看${esc(p.title)}"><div class="photo">${pic(p.image)}<span>${icon('plus')}</span></div>
+    <b>${esc(p.title)}</b><small>${esc(p.summary)}</small></button>`).join('')}</div>`;
+}
+
+const intro='广州市增城区新星学校创办于 2006 年 9 月，是新星教育集团旗下的一所九年一贯制民办学校，<strong>办学实力位居增城区第一梯队</strong>。';
+const details='学校坐落于新塘镇甘竹山，与四望岗公园相连，设小学部和初中部。自 2016 年起，学校持续推进课堂教学改革，在国家课程之外开设四十余门选修课，形成美育、棒垒球、国防教育三大特色。';
+function facts(){
+  return `<dl class="facts">${[['2006','年','学校创办'],['56,700','㎡','校园占地'],['54','个','教学班级'],['14,023','㎡','运动场面积']].map(([n,u,label])=>`<div><dt>${label}</dt><dd>${n}<small>${u}</small></dd></div>`).join('')}</dl>`;
+}
+const eyebrow=label=>`<div class="eyebrow">${label}</div>`;
+const go=(name,label)=>link(name,label+icon('out',18),'go');
+function overview(){
+  return `<section class="wrap overview">
+    <div class="school-intro"><div>${eyebrow('学校概况　 /　 ABOUT XINXING')}<h2>广州市增城区新星学校</h2>
+    <p>${intro}</p><p>${details}</p>
+    <div class="actions">${more('about','走进新星')}${more('group','了解教育集团')}</div></div>
+    <div class="preview-air">${cover('aerial')}<div>${icon('play',17)}俯瞰新星</div></div></div>${facts()}
+  </section>`;
+}
+function stages(){
+  return `<div class="stages">${[['primary','小学部','一年级至六年级','primary'],['junior','初中部','七年级至九年级','study']].map(([key,label,age,image])=>link(key,`${imageOf(image)}<div><small>${age}</small><h3>${label}</h3></div><span class="round">${icon('out')}</span>`)).join('')}</div>`;
+}
+const teaching=[
+  ['课堂教学','黑板上的《春》','语文课上，老师在黑板上画了一朵花。五片花瓣，串起朱自清笔下的春草、春花、春风、春雨和迎春。再读“你不让我，我不让你”，体会作者怎样写出百花争春的热闹。','seminar','study','走进新星课堂'],
+  ['学习方法','做错的题，怎样复习？','初中部老师指导学生找出错误的原因，写清正确的解题方法，再把同类题放在一起比较。隔一段时间回过头来，重新做一遍，看看自己还有哪一步不明白。','study','junior','了解初中学习方法'],
+  ['课后答疑','晚辅时间，老师进班答疑','课堂上没听明白的地方，做练习时遇到的难题，都可以带到晚辅时间。每天，老师轮流进班，针对学生的疑问再作讲解。','tutor','teachers','了解教师指导'],
+  ['家校沟通','家长会上的进步清单','从不敢举手到主动发言，从需要提醒到能自觉完成自己的事，老师把孩子开学以来的变化写进进步清单，在家长会上与家长分享。','parents','chair','阅读董事长家书']
+];
+function teachingDetail(i){
+  const [,title,desc,photo,key,label]=teaching[i];
+  return `<div class="lesson-view">${imageOf(photo,title)}<div><h3>${title}</h3><p>${desc}</p>${more(key,label)}</div></div>`;
+}
+function lesson(){
+  return `<section class="lesson"><div class="wrap block">
+    <div class="section-head">${heading('教育教学','Teaching & Learning')}${more('study','了解教学')}</div>
+    <div class="lesson-tabs">${teaching.map(([name],i)=>`<button data-lesson="${i}" aria-pressed="${i===0}"><small>0${i+1}</small>${name}</button>`).join('')}</div>
+    <div id="lesson-view" aria-live="polite">${teachingDetail(0)}</div>
+    ${stages()}</div></section>`;
+}
+const features=[
+  ['arts','美育','90 分钟的美术课','ink','走进美术小院和「星万象」儿童艺术馆。'],
+  ['baseball','棒垒球','从校队到班级联赛','player','在一传一接之间，学会判断和配合。'],
+  ['defense','国防教育','操场上的集体课','formation','从队列到集体任务，学会为同伴负责。'],
+  ['community','星无界','社区美育坊','paper-22','把美术课带进社区，和邻居办一场展览。']
+];
+function pathways(){
+  return `<section class="paths"><div class="wrap block"><div class="section-head">${heading('特色教育','Beyond the Classroom')}${more('programs','全部专题')}</div>
+   <div class="pathgrid">${features.map(([id,label,title,photo])=>link(id,`${imageOf(photo)}<div><h3>${label}</h3><p>${title}</p></div><span class="round">${icon('out')}</span>`)).join('')}</div></div></section>`;
+}
+function invite(){
+  return `<div class="invitation">${imageOf('aerial-32')}<div class="wrap"><div><h2>欢迎走进新星</h2><p>小学一年级、初中七年级及转学咨询</p></div><div class="actions">${go('admissions','入学指引')}<a href="tel:02082771593">${icon('phone',20)}${phone}</a></div></div></div>`;
+}
+function home(){
+  slide=0;
+  return hero()+overview()+lesson()+pathways()+
+    `<section class="wrap block reel"><div class="section-head">${heading('校园生活','School Life')}${more('films','新星影像馆')}</div>
+    ${shelf('校园生活影片',filmGrid(['learning','beauty','space']))}
+    <div class="reel-foot">${more('life','校园生活一览')}${more('gallery','美育展厅')}</div></section>
+    <section class="wrap block news-block">${newsBlock()}</section>`+invite();
+}
+
+
+const banners={
+  about:['About Xinxing','gate','增城区第一梯队学校　·　九年一贯制教育'],
+  group:['Xinxing Education Group','aerial-32','从幼儿园到九年一贯制学校。'],
+  chair:['From the Chairwoman','xinxing','让爱与尊重伴随孩子成长。'],
+  history:['Our History','gate','从 2006 年的四望岗出发。'],
+  campus:['Our Campus','aerial-32','走过林荫道，看看教室、球场与美术小院。'],
+  study:['Teaching & Learning','classroom','打好学科基础，掌握学习方法。'],
+  primary:['Primary School','primary','一年级至六年级'],
+  junior:['Middle School','study','七年级至九年级'],
+  teachers:['Our Teachers','staff','从课堂教学到课后辅导，关注学生的每一步进展。'],
+  outcomes:['Student Learning','wall','从一次讲题、一份作业到一场展览。'],
+  programs:['Special Programs','studio','给孩子时间，找到自己愿意坚持的事。'],
+  arts:['Arts at Xinxing','courtyard','从一节 90 分钟的美术课开始。'],
+  gallery:['Art Gallery','paper','走近一些，看孩子们笔下的世界。'],
+  baseball:['Baseball & Softball','ball','从接住第一个球，到与队友并肩上场。'],
+  defense:['National Defense Education','formation','在集体中学会自律、协作与担当。'],
+  community:['Art in the Community','neighbors','社区美育坊 · 把课堂延伸到家门口。'],
+  life:['Campus Life','running','书屋、运动场和美术小院，都是孩子们的天地。'],
+  magazine:['School Journal','library','让孩子的文字和画作留在母校。'],
+  films:['School Films','open','从镜头里走进新星的课堂与校园。'],
+  news:['Campus News','lane','学校新闻与校园故事。'],
+  notices:['Notices','hall','查阅学校通知与政策资料。'],
+  admissions:['Admissions','school','小学、初中入学及转学咨询。'],
+  contact:['Contact Us','lane','欢迎来访广州增城新塘镇四望岗。']
+};
+function banner(key){
+  const [en,file,words]=banners[key];
+  const group=groups[parent(key)];
+  return `<div class="banner b-${key}">${imageOf(file,'',true)}<div class="wrap"><small>${en}</small><h1>${names[key]}</h1><p>${words}</p></div><div class="paper-edge"></div></div>
+   <div class="wrap trail">${link('home','首页')}<span> / </span>${names[key]}${group?`<div>${group.map(k=>link(k,names[k],k===key?'selected':'')).join('')}</div>`:''}</div>`;
+}
+function split(image,title,content,reverse=false){
+  return `<div class="split ${reverse?'reverse':''}">${imageOf(image,title)}<div><h2>${title}</h2>${content}</div></div>`;
+}
+function row(photo,title,text,cta='',reverse=false){
+  return split(photo,title,`<p>${text}</p>${cta}`,reverse);
+}
+function sectionHead(cn,en,url,label){
+  return `<div class="section-head">${heading(cn,en)}${url?more(url,label):''}</div>`;
+}
+function points(rows){
+  return `<div class="points">${rows.map(([title,body],i)=>`<div><small>${pad(i+1)}</small><h3>${title}</h3><p>${body}</p></div>`).join('')}</div>`;
+}
+const policyLink = outside(scheme,'2026 年增城区招生方案');
+const postLink=(id,label)=>posts.some(p=>p.id===id)?more('post/'+id,label):'';
+function postList(name){return by(name).length?list(by(name)):''}
+const enrol=()=>`<div class="adstrip"><div><h3>入读新星</h3><p>了解报名流程、入学政策与到校咨询方式。</p></div>${more('admissions','招生入学')}</div>`;
+// 完整采用校方公众号版新年家书。每组按原稿的自然段分页。
+const letterPages = [
+  [
+    "亲爱的家长朋友们：",
+    "见信如晤！",
+    "又是一年岁末。提笔写下这封信的时候，过去一年里许多温暖的画面，陆续浮现在我的脑海里。",
+    "2026年，是新星学校办学二十周年。二十年，对于一所学校而言，是一段不断探索与积淀的历程。对于一个孩子而言，却足以从懵懂的孩童成长为独立的青年。",
+    "前些日子，一位从新星幼儿园毕业、如今正在攻读博士学位的孩子回来看望我。听她谈起儿时的老师，谈起在幼儿园里度过的那些日子，许多连我们自己都渐渐淡忘的细节，她依然记得那么清楚。",
+    "那一天，我感慨良多。",
+    "我们今天所做的教育，会在一个孩子的生命里留下什么？",
+    "从事教育工作越久，我越觉得这个问题值得我们时常思考。"
+  ],
+  [
+    "回望这一年，相信许多家长都感受到了新星的变化。从校园环境到校风校貌，从课堂教学到班级管理，老师们在许多细微之处下了功夫。而最让我欣慰的，是孩子们身上发生的变化。",
+    "在前不久的家长会上，老师们为孩子梳理了一份份进步清单。开学初与现在做对比，课堂上从不敢举手到主动发言，从需要反复提醒到能够自觉完成自己的事情……这些发生在日常学习和生活中的点滴进步，都被老师们认认真真地记录下来。",
+    "我很喜欢这样的家长会。",
+    "当一位老师能够细细说出一个孩子这几个月以来的变化，我想，作为父母，心里一定是欣慰的。因为自己的孩子，在学校里一直被用心地关注着。"
+  ],
+  [
+    "办一所学校，教学质量始终是立校之本。让孩子掌握扎实的知识，养成良好的学习习惯，具备独立思考和解决问题的能力，是我们必须尽到的责任。",
+    "而在多年的办学过程中，我愈发深切地体会到，一个孩子能否在学习的道路上走得长远，与他的品格、习惯和内在的精神力量有着密切的关系。",
+    "一个有责任感的孩子，会逐渐懂得为自己的学习负责；一个懂得自律的孩子，能够在日复一日的学习中有所坚持；一个拥有坚定信念的孩子，面对困难和挫折时，更有勇气去克服它。",
+    "这正是我们坚持德育为先的原因。",
+    "我希望从新星走出去的孩子，既有求知的能力，又有向上的力量，还有感受生活中种种美好的心境。"
+  ],
+  [
+    "亲爱的家长朋友们，陪伴一个孩子长大，是一件充满喜悦又时常伴随着牵挂的事情。我们都盼望孩子优秀，有时难免心急。愿我们在对孩子有所期待的同时，多一份对成长规律的尊重，多一些等待的耐心，让孩子在一次次进步中积累信心，逐渐找到自己努力的方向。",
+    "新的一年，新星学校会继续把功夫下在每一堂课上，下在教师队伍的建设上，下在每一个孩子的教育与培养上。对于家长们的意见和建议，我们会认真倾听，对于学校工作中存在的不足，我们会切实改进。"
+  ],
+  [
+    "走过二十年，今天的新星校园里，又有两千多名孩子在这里读书、生活、成长。",
+    "我常常想，若干年以后，当他们像前些日子那位回来看望我的孩子一样，再次走进这座校园，谈起当年的老师、同学，谈起自己曾经为一个目标努力过的日子，脸上依然洋溢着笑容，心中依然怀着温暖。",
+    "那该是多么幸福的一件事。",
+    "岁月向前，孩子向上。",
+    "值此新年到来之际，我谨代表新星教育集团全体教职工，衷心祝愿各位家长新年快乐、阖家安康、万事顺遂！",
+    "祝愿亲爱的孩子们在新的一年里，身体健康，学业进步，心有所向，日日成长！",
+    "新星教育集团董事长肖珊",
+    "2026年12月30日"
+  ]
+];
+function letter(){
+  const pages=letterPages.map((paragraphs,i)=>`<section class="letter-page" aria-label="第 ${i+1} 页">${paragraphs.map((p,j)=>{
+    const type=i===0&&j===0?'salutation':i===letterPages.length-1&&j>=paragraphs.length-2?'signature':'';
+    return `<p class="${type}">${esc(p).replace('新星教育集团董事长肖珊','新星教育集团董事长　肖珊')}</p>`;
+  }).join('')}</section>`).join('');
+  return `<article class="letter" aria-labelledby="letter-title">
+    <figure>${imageOf('chair','肖珊董事长',true)}<figcaption>肖珊<span>新星教育集团董事长</span></figcaption></figure>
+    <div class="reader">
+      <div class="letter-head">${eyebrow('2027 年新年家书')}
+        <button type="button" class="read-mode" data-read="mode" aria-controls="letter-text">全文阅读</button>
+      </div>
+      <h2 id="letter-title">岁月向前，孩子向上</h2>
+      <div class="letter-credit">——新星教育集团董事长肖珊致家长的一封新年家书</div>
+      <div id="letter-text" tabindex="0">${pages}</div>
+      <div class="read-nav">
+        <button type="button" data-read="prev" aria-controls="letter-text">${icon('prev',18)}上一页</button>
+        <span class="read-status" aria-live="polite" aria-atomic="true"></span>
+        <button type="button" data-read="next" aria-controls="letter-text">下一页${icon('next',18)}</button>
+      </div>
+    </div>
+  </article>`;
+}
+function setLetterPage(reader,page,continuous=false,initial=false){
+  const pages=$$('.letter-page',reader);
+  if(page<0||page>=pages.length)return;
+  reader.dataset.page=page;
+  reader.classList.toggle('continuous',continuous);
+  reader.classList.add('ready');
+  pages.forEach((el,i)=>el.hidden=!continuous&&page!==i);
+  $('[data-read="mode"]',reader).textContent=continuous?'分页阅读':'全文阅读';
+  $('[data-read="prev"]',reader).disabled=page===0;
+  $('[data-read="next"]',reader).disabled=page===pages.length-1;
+  $('.read-status',reader).textContent=`第 ${page+1} 页 / 共 ${pages.length} 页`;
+  if(initial)return;
+  if(!continuous)$('#letter-text',reader).focus({preventScroll:true});
+  if(reader.getBoundingClientRect().top<$('.mast').offsetHeight){
+    reader.scrollIntoView({block:'start'});
+  }
+}
+function turnLetter(reader,op){
+  const page=Number(reader.dataset.page);
+  if(op==='mode')setLetterPage(reader,page,!reader.classList.contains('continuous'));
+  else if(!reader.classList.contains('continuous'))setLetterPage(reader,page+(op==='next'?1:-1));
+}
+
+function shelf(label,body){
+  return `<div class="shelf" role="region" aria-label="${label}">
+    ${body}
+    <div class="shelf-nav">
+      <div class="shelf-track"><i></i></div>
+      <span class="shelf-count" aria-live="polite"></span>
+      <button type="button" data-shift="-1" aria-label="上一张${label}">${icon('prev',19)}</button>
+      <button type="button" data-shift="1" aria-label="下一张${label}">${icon('next',19)}</button>
+    </div>
+  </div>`;
+}
+function updateShelf(wrap,move=0){
+  const rail=wrap.firstElementChild;
+  const n=rail.children.length;
+  const stride=rail.children[1].offsetLeft-rail.children[0].offsetLeft;
+  if(!stride)return;
+  const shown=Math.max(1,Math.round(rail.clientWidth/stride));
+  const last=n-shown;
+  const clamp=i=>Math.min(last,Math.max(0,i));
+  const current=clamp(Math.round(rail.scrollLeft/stride));
+  if(move){
+    rail.scrollTo({left:clamp(current+move)*stride,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    return;
+  }
+  const active=last>0;
+  wrap.classList.toggle('active',active);
+  rail.tabIndex=active?0:-1;
+  if(!active)return;
+  const status=(shown===1?pad(current+1):pad(current+1)+' – '+pad(current+shown))+' / '+pad(n);
+  const count=$('.shelf-count',wrap);
+  if(count.textContent===status)return;
+  count.textContent=status;
+  $('[data-shift="-1"]',wrap).disabled=current===0;
+  $('[data-shift="1"]',wrap).disabled=current===last;
+  const indicator=$('.shelf-track i',wrap);
+  indicator.style.width=shown/n*100+'%';
+  indicator.style.left=current/n*100+'%';
+}
+function enhanceContent(){
+  const reader=$('.reader');
+  if(reader)setLetterPage(reader,0,false,true);
+  const current=$('.trail .selected');
+  if(current){
+    const tabs=current.parentElement;
+    tabs.scrollLeft=current.getBoundingClientRect().left-tabs.getBoundingClientRect().left-(tabs.clientWidth-current.offsetWidth)/2;
+  }
+  $$('.shelf').forEach(wrap=>{
+    const rail=wrap.firstElementChild;
+    rail.setAttribute('aria-label',wrap.getAttribute('aria-label'));
+    rail.setAttribute('role','group');
+    rail.addEventListener('scroll',()=>updateShelf(wrap),{passive:true});
+    updateShelf(wrap);
+  });
+}
+
+function content(key){
+  switch(key){
+  case 'about':
+    return split('xinxing','学校简介',`<p>${intro}</p><p>${details}</p><p>校园建筑面积 21,538 平方米。小学部设 42 个教学班，初中部设 12 个教学班。</p>${filmButton('promo','观看学校宣传片')}`)+facts()
+    +`<div class="ideals">${eyebrow('育人宗旨')}<h2>“六个一”培养目标</h2><div>${['一副好身体','一手好字','一副好口才','一项特长','一份优异的成绩单','一双能发现美的眼睛'].map((v,i)=>`<span><i>0${i+1}</i>${v}</span>`).join('')}</div><p>校风　·　做最好的自己，做最真实的自己</p></div>`
+    +row('study','从小学到初中','小学阶段，孩子从倾听、阅读、书写和表达练起。进入七年级，老师指导学生预习、整理笔记、制订复习计划。班主任也会留意孩子能否适应新的作息、融入班级，及时与家长沟通。',more('study','了解教育教学'),true)
+    +sectionHead('我们的校园','Campus Films','campus','校园环境')+filmGrid(['promo','aerial','poetry'])+enrol();
+  case 'group':
+    return row('gate','新星教育集团','新星教育集团深耕学前教育与九年一贯制教育，办学足迹延伸至广东广州、东莞、湛江和湖南衡阳等地。广州市增城区新星学校是集团旗下的九年一贯制民办学校，设小学部与初中部。',more('about','了解新星学校'))
+    +row('primary','让爱与尊重伴随孩子成长','在新星，老师关心孩子掌握了多少知识，也留意他从什么时候开始愿意开口、愿意为伙伴讲解一道题。每个孩子的步调不同，老师要做的是了解眼前的这个人。',more('chair','阅读董事长寄语'),true);
+  case 'chair': return letter();
+  case 'history':
+    return `<div class="timeline">${[
+      ['2006','扎根新塘','学校前身华英于 9 月开办，在东华村四望岗为来穗务工家庭的孩子提供教育。'],
+      ['2016','更名新星','学校更名为新星，自 9 月起推进教学改革，加强教师队伍建设。'],
+      ['2019','棒垒球进校园','学校从组建校队起步，将棒垒球逐步带进各年级。'],
+      ['2023','全国软式棒垒球实验学校','3 月，学校举行授牌仪式，第二届“校长杯”软式棒垒球联赛开赛。'],
+      ['2025','“星万象”儿童艺术馆建成','孩子们有了专门展出绘画、手作和学习成果的空间。'],
+      ['2026','与华中师范大学教育学院开展合作','11 月，双方举行教育学院实习实践基地授牌仪式，围绕师范生培养与美育衔接开展交流。']
+    ].map(([year,title,desc])=>`<div><time>${year}</time><div><h2>${title}</h2><p>${desc}</p></div></div>`).join('')}</div>`+postLink('ccnu','查看实习实践基地报道');
+  case 'campus':
+    return `<div class="air">${cover('aerial')}<div><h2>俯瞰新星</h2><p>从四望岗上空看校园，教学楼和操场依山而建。跟着镜头沿林荫道走进校园，再到书屋里坐一会儿。</p>${outside(map,'查询来校路线')}</div></div>`
+    +sectionHead('校园掠影','Around Campus')+shelf('校园照片',`<div class="campus-grid">${[['aerial-32','林荫道'],['aerial-45','教室'],['aerial-85','校园书屋'],['courtyard','美术小院'],['museum','艺术空间'],['field','运动场']].map(([id,n])=>`<figure>${imageOf(id,n)}<figcaption>${n}</figcaption></figure>`).join('')}</div>`);
+  case 'study':
+    return row('teacher','从课堂学习到课后巩固','课堂上，老师围绕本节课的重点讲解知识和方法，再通过练习了解学生掌握得怎么样。对于容易混淆的知识点，老师会在课后辅导中进一步讲解，帮助学生巩固所学。',more('teachers','了解师资教研'))
+    +points(teaching.slice(1).map(([name,,desc])=>[name,desc]))
+    +sectionHead('两个学部，九年成长','Our Divisions')+stages()
+    +sectionHead('学习的过程与成果','Student Work','outcomes','查看学习成果')+filmGrid(['learning','arts','poetry'])+enrol();
+  case 'primary':
+    return row('primary','小学部 · 一至六年级','从一年级的校园适应到六年级的学段衔接，小学部以倾听、表达、书写和阅读为起点。老师带孩子在课堂上试着提问，在练习中发现问题，再把自己的思路讲给同伴听。',more('admissions','小学入学指引'))
+    +points([['入学适应','找到自己的座位，学会整理书包，认识可以求助的人。从一天的真实生活里建立安全感。'],['打好基础','读一段文字，说出自己读懂的意思。做一道数学题，画出数量关系，检查单位和每一步算式。'],['学会表达','六年级的英语小社里，学生自己试着准备内容、带领活动。一次尝试结束后，还可以为下一次修改做法。']])
+    +row('dye','动手做，也开口讲','一块白布怎样染出不同的花纹？把布扎起来，浸进染料，打开后和同伴的作品比一比。美术课堂让孩子有时间尝试，也有机会介绍自己的发现。',more('arts','走进新星美育'),true)+postList('小学部')+enrol();
+  case 'junior':
+    return row('study','学会学习，学会生活','进入七年级，学科增多了，作息也有了变化。老师从课前预习、课堂笔记到课后复习，指导学生安排学习。住宿的同学还要学会整理床铺、保管个人物品，和室友一起维护宿舍卫生。',more('admissions','初中入学指引'))
+    +points([['新星笔记','课堂上，学生记下重点和思路，标出疑问。课后再补充自己的理解，日积月累，笔记就成了自己的复习资料。'],['思维导图','一个单元学完后，学生把核心概念画成一张图，梳理知识之间的联系，把容易混淆的内容放在一起比较。'],['错题整理','找出错因，写清正确的方法，再做一次订正。复习时，学生还可以借助针对重点和易错内容编写的“打点式资料”查漏补缺。']])
+    +row('parents','陪孩子适应七年级','新学期，班主任通过谈心和班级活动，了解孩子与同学相处的情况，留意情绪变化和学习压力。家长也可以在家长沙龙里与老师交流学习习惯、青春期沟通和手机使用等问题。',more('teachers','了解家校沟通'),true)+postList('初中部')+enrol();
+  case 'teachers':
+    return row('principal','卢映晖校长','2026 年秋季，卢映晖校长到任新星学校。履职时，他已有 32 年一线教学经历、28 年班主任工作经历和 28 年广东民办教育管理经验，曾任黄广附属学校初中部负责人。卢校长倡导以德启智，重视学生品格、学习习惯和自主学习能力的培养。',more('about','了解新星学校'))
+    +row('tutor','跟进每个学生的学习','学生的基础各有不同。老师结合课堂表现和练习情况，了解学生遇到的困难。晚辅时，各科老师轮流进班，为仍有疑问的学生讲解，帮助他们巩固当天所学。',more('study','了解课堂教学'),true)
+    +row('staff','教师教研与交流','老师们通过集体备课和教学研讨，交流学科重点的教法和学生学习中的难点。学校还与华中师范大学教育学院开展合作，围绕师范生培养和美育课程衔接开展交流。',postLink('ccnu','华中师范大学教育学院实习实践基地'))
+    +row('parents',teaching[3][1],teaching[3][2],more('chair','阅读董事长家书'),true)+postList('教师风采');
+  case 'outcomes':
+    return row('learning-103','一份作业如何走进展厅','作业里的一处修改、一张用来说明思路的图，都能讲出学习的过程。在学习成果展上，学生把自己做过的事讲给同伴、老师和家长听。',filmButton('learning','观看学习成果展'))
+    +row('award','从口语表达到汉字书写','学校曾获广东省第六届汉字书写大会最佳组织奖、全国青少年英语口语大赛广东省赛区优秀组织单位。课堂上的朗读、书写和表达，在校外也有了展示的舞台。',filmButton('promo','观看学校宣传片'),true)
+    +row('player','球场上的第一次出征','2021 年，新星棒垒球队首次参加广东省大中小学生棒垒球锦标赛，获小学组第三名。两年后，学校获授“全国软式棒垒球实验学校”称号。',postLink('softball','查看授牌报道'))
+    +sectionHead('学生作品','Student Gallery','gallery','进入展厅')+gallery(3);
+
+
+  case 'programs':
+    return features.map(([id,label,title,photo,desc],i)=>row(photo,label+' · '+title,desc+[
+      '孩子自己落笔，自己选择颜色，也有机会从头再试一遍。',
+      '从 2019 年的校队，到各年级的班级联赛，越来越多的孩子走上球场。',
+      '队列和体能练习融入日常，七年级新生还会在集体任务中练习自我管理。',
+      '老师、孩子和附近居民一起布展、做剪纸、画长卷。'
+    ][i],more(id,'查看专题'),!!(i%2))).join('');
+  case 'arts':
+    return row('ink','留给孩子的 90 分钟','同样是画放学路上的树，有人先画枝丫，有人记得树下的影子。在新星，一节美术课有 90 分钟。老师把第一笔留给孩子，给他时间去观察、动手，再换个办法试一次。',filmButton('beauty','观看《美的发生》'))
+    +row('atelier','美术小院与“星万象”儿童艺术馆','2023 年，学校启动美育项目建设，建成美术小院。2025 年，“星万象”儿童艺术馆落成。水墨、陶艺和综合材料作品从美术小院走进展厅。面对一幅画，老师先听孩子介绍，他记住的是哪一段路，为什么用了这样的颜色。',more('gallery','走进美育展厅'),true)
+    +sectionHead('美育影像','Arts in Motion')+filmGrid(['beauty','arts','poetry'])
+    +sectionHead('作品选登','Selected Works','gallery','全部作品')+gallery(3)
+    +row('neighbors','星无界 · 社区美育坊','把校园里的创作带到社区，一起完成一幅长卷、一场展览，让来往的邻居也加入进来。',more('community','了解星无界'));
+  case 'gallery': return gallery()+ (by('美育作品').some(p=>!p.image)?list(by('美育作品').filter(p=>!p.image)):'')+sectionHead('从课堂到展厅','On Film')+filmGrid(['learning','beauty','arts']);
+  case 'baseball':
+    return row('player','每一个位置都重要','击球手盯着来球，跑垒员判断时机，防守队员寻找接应。同一个瞬间，场上的孩子要做出不同的选择，才能一起完成一次配合。',postLink('softball','查看校园报道'))
+    +points([['2019 年 · 校队起步','学校引入棒垒球项目，从校队训练开始。'],['2021 年 · 走上赛场','举办首届新星杯 T-ball 垒球挑战赛。校队首次出征省大中小学生棒垒球锦标赛，获得小学组第三名。'],['2023 年 · 校园联赛','项目在各年级推广后，学校获授全国软式棒垒球实验学校称号，第二届“校长杯”联赛开赛。']])
+    +row('diamond','从训练场到比赛日','比赛前，球员要熟悉自己的位置。比赛中，他们还要留意队友的跑动和信号。学校宣传片收录了校队在球场上的身影。',filmButton('promo','观看学校宣传片'),true);
+  case 'defense':
+    return row('formation','整齐的队伍，从关注身边的人开始','站好自己的位置，留意同伴的步幅，听清集体的指令。队列和体能训练融入日常，孩子们在一次次练习中学习自律与协作。',filmButton('defense'))
+    +row('track','七年级的集体生活','在新生衔接活动中，队列、班级任务与生活自理练习相互配合。走出训练场，学生还要自己管理时间、整理物品，在班级里分担一份责任。',more('junior','走进初中部'),true)+postLink('visitors','老兵走进新星课堂');
+  case 'community':
+    return row('neighbors','从一张红纸开始','对折、再对折，剪去一个小角，打开后会变成怎样的图案？“星无界”社区美育坊把剪纸带到邻里之间，孩子、家长和老师围坐在一起，互相看看手中的花样。',filmButton('paper','观看非遗剪纸活动'))
+    +row('space','把逸龙湾的长廊变成展厅','挂起图画，调整间距，退后几步再看一次。新星老师和社区伙伴一起布置逸龙湾的公共空间，让每天从这里经过的居民，看到孩子眼中的世界。',filmButton('space','观看布展记录'),true);
+  case 'life':
+    return row('running','课间去哪里？','走出教室，沿林荫道到操场，和队友练习传接球。也可以拐进书屋，坐在窗边，读完上次没有读完的几页。',more('campus','漫步校园'))
+    +row('court','球场上的伙伴','有些同学喜欢一遍遍练习运球，有人更喜欢和队友一起跑垒。从日常练习到班级联赛，操场给每个愿意尝试的孩子留了位置。',more('baseball','了解棒垒球'),true)
+    +row('performance','从操场走上舞台','站在舞台中央，学生们要在同一个节拍里起势、出拳、收势。平日里练熟的动作，合到一起，就成了一场集体武术表演。',more('defense','了解国防教育'))
+    +row('library','在书屋，读到自己的故事','翻开校刊《星坐标》，能读到同学们写下的日常，也能看到他们用画笔记住的校园。七期校刊，收录了 450 余份作品。',more('magazine','浏览校刊封面'),true)
+    +sectionHead('校园影像','Campus Films','films','全部影片')+filmGrid(['poetry','defense','paper']);
+  case 'magazine': return `<div class="journal"><h2>《星坐标》封面选登</h2><p>七期校刊，450 余份作品。这里选取其中六期封面，沿着一幅幅画，回看同学们的校园记忆。</p>${shelf('校刊封面',`<div class="covers">${[1,2,3,4,5,6].map(n=>imageOf('issue'+n,'《星坐标》校刊封面选登 '+n)).join('')}</div>`)}</div>`;
+  case 'films':return filmsPage();
+  case 'news':return cards(by('校园新闻'));
+  case 'notices':return list(by('通知公告'));
+  case 'admissions':
+    return `<section class="guide"><div class="guide-head"><div><small>小学部 · 初中部</small><h2>招生咨询</h2><p>欢迎致电了解学位、报名与来校参观安排。</p></div><a href="tel:02082771593">${icon('phone',24)} ${phone}</a></div>
+      <h2>选择入学阶段</h2><div class="filter">${entryLabels.map((n,i)=>`<button data-entry="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div><div id="entry" aria-live="polite">${entry(0)}</div>
+      <noscript>${entryLabels.slice(1).map((n,i)=>`<h3>${n}</h3>${entry(i+1)}`).join('')}</noscript>
+      <h2>招生政策与收费资料</h2><p>请按入学年份核对政策。以下历史计划不代表当前剩余学位。本站不收集学生个人信息，报名请使用教育部门公布的渠道。</p>
+      <div class="links">${outside(district,'增城区教育局最新通知')}${policyLink}</div>
+      ${list(posts.filter(p=>p.category==='招生入学'||p.id==='fee'))}
+      <h2>常见问题</h2>${[['小学毕业可以直接升入本校初中部吗？','校内直升涉及资格审核和办理程序，具体条件与时间请以入学当年招生政策和学校通知为准。'],['如何查询学费和住宿费？','在上方“招生政策与收费资料”中查看公开批复。实际收费项目及标准请以相应年级、入学年度的校方公示为准。'],['想了解老师如何跟进孩子的学习？','老师通过课堂练习了解孩子还有哪些疑问，晚辅时轮流进班答疑。进入初中后，老师还会指导学生使用“新星笔记”、思维导图和错题整理等方法自主复习。'],['校园开放日怎么预约？','请拨打 '+phone+'，说明拟入学年级和来访人数，确认可参观的日期和入校安排。']].map(([q,a])=>`<details><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}
+      <h2>到校路线</h2><p>${address}</p><div class="links">${outside(map,'打开高德地图')}${more('films','先看校园影像')}</div></section>`;
+  case 'contact':
+    return split('xinxing','广州市增城区新星学校',`<div class="contact"><p>招生咨询</p><a href="tel:02082771593">${icon('phone')} ${phone}</a><p>校园地址</p><b>${address}</b><p>到校前请先致电确认来访安排。</p><div class="links">${outside(map,'打开高德地图')}${more('admissions','招生入学')}</div></div>`);
+  }
+}
+const entryLabels=['小学一年级','初中七年级','转学咨询'];
+function entry(i){
+  const [label,rows,dest]=[
+   ['小学部',['核对入学年龄、居住地及当年民办小学报名条件，按教育部门清单准备材料。','按当年方案，在广州市义务教育学校招生报名系统选择民办小学，核对学校全称并填报志愿。','按时查询结果、确认录取，按学校通知办理注册。'],'primary'],
+   ['初中部',['小学毕业生家庭先核对升学资格。本校学生请向班主任确认校内直升办理安排。','按当年政策选择适用的升学途径。需填报民办初中志愿的家庭，请按时登录市招生报名系统办理。','查看录取结果并按要求确认、注册，留意七年级入学衔接通知。'],'junior'],
+   ['学校',['2027 年春季插班生登记面向一至八年级。各年级学位有限，请先致电招生办确认拟转入年级的学位情况。','向招生老师了解审核条件、所需材料和办理时间，也可预约到校参观。','按学校与教育部门的通知办理相关手续，咨询不代表录取。'],'about']
+  ][i];
+  return `<ol>${rows.map(r=>`<li>${r}</li>`).join('')}</ol>${more(dest,'了解'+label)}`;
+}
+
+function paragraphs(value){
+  return value.split(/\n{2,}/).map(para=>{
+    const lines=para.trim().split('\n');
+    return '<p>'+lines.map(line=>/^https?:\/\/[^\s]+$/i.test(line)?outside(line,'查看原文'):esc(line)).join('<br>')+'</p>';
+  }).join('');
+}
+function article(p){
+  const group=sections[p.category];
+  return `<article class="wrap"><div class="trail">${link('home','首页')}<span>/</span>${link(group,p.category)}</div>
+    <div class="story"><h1>${esc(p.title)}</h1><div class="meta">${p.category}<i></i><time datetime="${esc(p.date)}">${dateText(p)}</time></div>
+    ${p.image?pic(p.image,p.title,true):''}${paragraphs(p.body)}
+    ${p.id==='seeing'?playFilm+more('gallery','走进美育展厅'):''}<div class="end">${more(group,'返回'+p.category)}</div></div></article>`;
+}
+function pageFor(route){
+  const [path,id]=route.split('/');
+  let key=path||'home', html,title;
+  const p=key==='post'&&posts.find(row=>row.id===id);
+  if(p){key=sections[p.category];html=article(p);title=p.title}
+  else if(key==='home'){html=home()}
+  else if(Object.hasOwn(banners,key)){html=banner(key)+`<section class="wrap inner">${content(key)}</section>`;title=names[key]}
+  else {html=`<section class="wrap block empty"><h1>暂未找到该内容</h1>${more('home','返回首页')}</section>`}
+  return {html,key,title:(title?title+' · ':'')+school,description:p?.summary||banners[key]?.[2],image:p?.image||'/'+photoPath(banners[key]?.[1]||'xinxing')};
+}
+
+// Render the public pages synchronously from the current published rows.
+export function publicPaths(rows){
+  return [...allPages.map(([k])=>href(k)),...rows.map(p=>'/post/'+p.id)];
+}
+const descriptions={
+  home:'广州市增城区新星学校是新星教育集团旗下的九年一贯制民办学校，设小学部和初中部。了解教学、美育、校园生活和招生入学安排。',
+  about:'广州市增城区新星学校创办于 2006 年 9 月，位于广州增城新塘镇，设小学部和初中部，开展美育、棒垒球和国防教育。',
+  junior:'新星学校初中部设七至九年级，介绍小升初适应、新星笔记、思维导图、错题整理以及家校沟通。',
+  primary:'新星学校小学部设一至六年级，介绍入学适应、阅读表达、课堂学习与校园活动。',
+  admissions:'广州市增城区新星学校小学一年级、初中七年级及转学咨询，提供招生政策、收费资料和来访指引。招生办电话 '+phone+'。',
+  contact:'广州市增城区新星学校招生办电话 '+phone+'，学校地址为'+address+'。到校前请先致电确认。'
+};
+const scriptData=value=>JSON.stringify(value).replaceAll('<','\\u003c');
+export function renderSite(template,path,rows,site,{directory=false,information}={}){
+  posts=rows;
+  const page=pageFor(path.slice(1));
+  const layout=information?information(path.slice(1),{brand,school,address,phone,icon,link,more,outside,eyebrow,details,intro,brush,split,row,points,facts,entry,entryLabels,district,map,heading}):frame();
+  const {head,foot}=layout;
+  const item=path.startsWith('/post/')&&rows.find(p=>p.id===path.slice(6));
+  const description=item?item.summary:descriptions[page.key]||page.description;
+  const url=site+path+(directory&&path!=='/'?'/':'');
+  const image=site+(information?'/images/xinxing.webp':page.image);
+  const org={'@id':site+'/#school'};
+  const website={'@id':site+'/#website'};
+  const structured={'@context':'https://schema.org','@graph':[
+    {...org,'@type':'School',name:school,alternateName:'新星学校',url:site+'/',foundingDate:'2006-09',
+      logo:site+'/images/school-logo.png',image:site+'/images/xinxing.webp',telephone:'+86-20-82771593',
+      address:{'@type':'PostalAddress',addressCountry:'CN',addressRegion:'广东省',addressLocality:'广州市',streetAddress:'增城区新塘镇甘竹山路12号'},
+      parentOrganization:{'@type':'Organization',name:'新星教育集团'}},
+    {...website,'@type':'WebSite',url:site+'/',name:school,inLanguage:'zh-CN',publisher:org},
+    {'@type':item?'Article':'WebPage','@id':url+'#content',url,name:page.title,description,image,
+      inLanguage:'zh-CN',isPartOf:website,about:org,publisher:org,
+      ...(item?{headline:item.title,datePublished:item.date,articleSection:item.category}:{} )}
+  ]};
+  const fields={title:esc(page.title),description:esc(description),structured:scriptData(structured),
+    url:esc(url),type:item?'article':'website',image:esc(image),head,foot,body:layout.html??page.html,posts:scriptData(rows)};
+  return template.replace(/\{\{(\w+)\}\}/g,(_,key)=>fields[key]??'');
+}
+function route(){
+  if(modal.open)modal.close();
+  document.querySelectorAll('.subnav:focus-within').forEach(el=>el.classList.add('dismissed'));
+  const {html,key,title}=pageFor(location.hash.slice(1));
+  document.title=title;
+  main.innerHTML=html;
+  enhanceContent();
+  $$('nav a').forEach(a=>{if(a.getAttribute('href')===href(parent(key)))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  main.focus({preventScroll:true});
+  scrollTo(0,0);
+}
+
+
+function show(type, title, body){
+  if(!modal.open)originFocus=document.activeElement;
+  modal.setAttribute('aria-label',title);
+  modal.className=type;
+  modal.innerHTML=`<button class="close round" data-action="close" aria-label="关闭">${icon('exit')}</button>${body}`;
+  if(!modal.open)modal.showModal();
+  else $('.close',modal).focus({preventScroll:true});
+  modal.scrollTop=0;
+}
+if(browser)modal.addEventListener('close',()=>{
+  if(modal.open)return;
+  modal.replaceChildren();
+  if(originFocus?.isConnected)originFocus.focus({preventScroll:true});
+});
+function light(i){
+  const data=works();
+  lightIndex=(i+data.length)%data.length;
+  const p=data[lightIndex];
+  show('viewer',p.title,`<div class="stage" tabindex="0"><button data-action="zoom" class="zoomable" aria-label="放大作品">${pic(p.image,p.title,true)}</button></div>
+    <div class="caption"><div><small>${pad(lightIndex+1)} / ${pad(data.length)}　 ${esc(p.summary)}</small>
+     <h2>${esc(p.title)}</h2>${paragraphs(p.body)}</div><div class="arrows">${arrows('art')}</div></div>`);
+}
+function zoom(e){
+  const stage=$('.stage',modal), button=$('.zoomable',stage),rect=button.getBoundingClientRect();
+  const x=e.detail?(e.clientX-rect.left)/rect.width:.5,y=e.detail?(e.clientY-rect.top)/rect.height:.5;
+  const large=stage.classList.toggle('zoom');
+  button.setAttribute('aria-label',large?'还原作品':'放大作品');
+  if(large){
+    stage.scrollLeft=button.offsetWidth*x-stage.clientWidth/2;
+    stage.scrollTop=button.offsetHeight*y-stage.clientHeight/2;
+    stage.focus({preventScroll:true});
+  }
+}
+function search(){
+  show('find','站内搜索',`<h2>站内搜索</h2><label>${icon('search',25)}<input type="search" placeholder="搜索栏目、文章与作品" aria-label="输入搜索内容" maxlength="120"></label><div id="results" aria-live="polite"></div>`);
+  const input=$('.find input'),out=$('#results');
+  const keywords={
+    home:'黑板上的《春》',about:'六个一 培养目标 学校简介',chair:'肖珊 岁月向前，孩子向上 2027年新年家书',study:'课堂教学 学习方法 晚辅 课后答疑 家校沟通',
+    junior:'新星笔记 思维导图 错题整理 打点式资料 家长沙龙 小升初 小初衔接 住宿',
+    teachers:'卢映晖 校长 教师 晚辅 家长会 进步清单',contact:address+phone+'电话地址',
+    admissions:'报名 学费 咨询 招生简章 2027年春季插班生 转学',arts:'美的发生短片'
+  };
+  input.focus();
+  function refresh(){
+    const q=input.value.trim().toLowerCase();
+    const pages=allPages.filter(([k,n])=>(n+(banners[k]?.[2]||'')+(keywords[k]||'')).includes(q));
+    const clips=filmKeys.filter(k=>filmData[k].join(' ').includes(q));
+    const matches=posts.filter(p=>[p.title,p.summary,p.body,p.category].join('\n').toLowerCase().includes(q));
+    out.innerHTML=!q?`<p>常用入口</p><div class="links">${['admissions','primary','junior','arts','contact'].map(k=>link(k,names[k])).join('')}</div>`:
+      `<p>找到 ${pages.length+matches.length+clips.length} 条结果</p>${pages.map(([k,n])=>more(k,n)).join('')}${matches.map(p=>more('post/'+p.id,esc(p.title))).join('')}${clips.map(id=>filmButton(id,filmData[id][0],'search-film')).join('')}${!pages.length&&!matches.length&&!clips.length?'<p>请换个关键词试试，例如「美育」或「招生」。</p>':''}`;
+  }
+  input.oninput=refresh;
+  input.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing && input.value.trim())$('a',out)?.click() };
+  refresh();
+}
+function menu(){
+  show('directory','全部栏目',`${brand}<div class="directory-grid">${nav.map(([k,n])=>`<div>${more(k,n)}${extra.filter(([key])=>parent(key)===k).map(([key,name])=>link(key,name)).join('')}</div>`).join('')}</div>
+  <a class="hotline" href="tel:02082771593">招生咨询　${phone}</a>`);
+}
+
+const handlers={zoom,search,film,menu,close:()=>modal.close(),top:()=>{main.focus({preventScroll:true});scrollTo(0,0)},
+  'slide-next':()=>step(slide+1),'slide-prev':()=>step(slide-1),
+  'art-next':()=>light(lightIndex+1),'art-prev':()=>light(lightIndex-1)};
+function bindEvents(){
+for(const item of document.querySelectorAll('.subnav')){
+  const enable=()=>item.classList.remove('dismissed');
+  item.addEventListener('mouseenter',enable);
+  item.addEventListener('focusin',e=>{if(!item.contains(e.relatedTarget))enable()});
+  item.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      item.classList.add('dismissed');
+      item.firstElementChild.focus();
+    }
+  });
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,a');
+  if(!el){
+    if(e.target===modal&&e.target.getBoundingClientRect){
+      const {top,bottom,left,right}=modal.getBoundingClientRect();
+      if(e.clientY<top||e.clientY>bottom||e.clientX<left||e.clientX>right)modal.close();
+    }
+    return;
+  }
+  if(el.matches('.skip')){e.preventDefault();main.focus();return}
+  if(el.matches('a[href^="#"]')&&!e.ctrlKey&&!e.metaKey){
+    if(modal.open) modal.close();
+    if(el.hash===(location.hash||'#home')){e.preventDefault();main.focus({preventScroll:true});scrollTo(0,0)}
+  }
+  const {action,slide:target,tab,art,read,shift}=el.dataset;
+  if(read)turnLetter(el.closest('.reader'),read);
+  if(shift)updateShelf(el.closest('.shelf'),Number(shift));
+  if(action)handlers[action](e);
+  const {kind,entry:stage,lesson:detail}=el.dataset;
+  if(kind){
+    $$('[data-kind]').forEach(btn=>btn.setAttribute('aria-pressed',btn===el));
+    $('#collection').innerHTML=filmGrid(filmKeys.filter(k=>kind==='全部影片'||filmData[k][3]===kind));
+  }
+  if(stage!=null){
+    $$('[data-entry]').forEach(btn=>btn.setAttribute('aria-pressed',btn===el));
+    $('#entry').innerHTML=entry(+stage);
+  }
+  if(detail!=null){
+    $$('[data-lesson]').forEach(btn=>btn.setAttribute('aria-pressed',btn===el));
+    $('#lesson-view').innerHTML=teachingDetail(+detail);
+  }
+  if(target!=null)step(+target);
+  if(art!=null)light(+art);
+  if(tab){
+    $('.news-block').innerHTML=newsBlock(tab);
+    $('[data-tab="'+tab+'"]').focus({preventScroll:true});
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  if(modal.open&&$('.stage.zoom',modal))return;
+  const dir=e.key==='ArrowRight'?1:-1;
+  if(modal.open){if(modal.matches('.viewer'))light(lightIndex+dir)}
+  else if(e.target.closest('.reader')){e.preventDefault();turnLetter(e.target.closest('.reader'),dir===1?'next':'prev')}
+  else if(e.target.closest('.shelf.active')){e.preventDefault();updateShelf(e.target.closest('.shelf'),dir)}
+  else if(e.target.closest('.hero')) step(slide+dir);
+});
+window.addEventListener('resize',()=>$$('.shelf').forEach(wrap=>updateShelf(wrap)));
+let touch;
+document.addEventListener('touchstart',e=>{
+  const target=e.target.closest('.hero,.viewer,.reader:not(.continuous)');
+  touch=e.touches.length===1&&target?{target,x:e.touches[0].clientX,y:e.touches[0].clientY}:null;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!touch||$('.stage.zoom',modal))return;
+  const {target,x,y}=touch;
+  const dx=x-e.changedTouches[0].clientX,dy=y-e.changedTouches[0].clientY;
+  touch=null;
+  if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(dy)){
+    if(modal.open&&modal.matches('.viewer'))light(lightIndex+Math.sign(dx));
+    else if(target.matches('.reader'))turnLetter(target,dx>0?'next':'prev');
+    else if(target.matches('.hero'))step(slide+Math.sign(dx));
+  }
+},{passive:true});
+
+}
+
+function init(){
+  bindEvents();
+  if(offline){
+    const {head,foot}=frame();
+    $('header').innerHTML=head;
+    $('footer').innerHTML=foot;
+    posts=window.schoolSnapshot;
+    window.addEventListener('hashchange',route);
+    route();
+  }else{
+    posts=JSON.parse($('#published').textContent);
+    enhanceContent();
+    const path=location.pathname.slice(staticBase?staticBase.length:1).replace(/\/$/,'')||'home';
+    const key=path.startsWith('post/')?sections[posts.find(p=>p.id===path.slice(5))?.category]:path;
+    $$('nav a').find(a=>a.pathname===href(parent(key)))?.setAttribute('aria-current','page');
+  }
+}
+if(browser)init();

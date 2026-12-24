@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /xinxing-school/
+Disallow: /xinxing-school/admin/
+Disallow: /xinxing-school/api/
+Sitemap: https://lsh2021359-pixel.github.io/xinxing-school/sitemap.xml
