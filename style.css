@@ -819,4 +819,6 @@ figure{margin:0}
  .letter figure{float:right;width:22%;margin:0 0 18px 22px}
  .letter p{font-size:12pt;line-height:1.8;orphans:2;widows:2}
 }
+/* Mobile background textures also wait for the first visit to a slide. */
+.painting:not(.ready){background-image:none}
 
