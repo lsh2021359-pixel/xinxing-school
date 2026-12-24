@@ -839,4 +839,24 @@ figure{margin:0}
 .guide-head .school-calls a{justify-self:stretch}
 .contact .school-calls a{margin:0;min-height:34px}
 @media(max-width:880px){.guide-head{flex-wrap:wrap}.invitation .school-calls a,.invitation .school-calls a+a{font-size:18px}.school-calls a span{font-size:14px}}
+/* Keep the carousel controls comfortable to tap even on small phones. */
+.hero{touch-action:pan-y pinch-zoom}
+.hero-foot{z-index:2}
+.hero-foot button{touch-action:manipulation}
+.hero-foot .round{min-width:44px;min-height:44px}
+.hero .pager button{min-height:44px}
+@media(max-width:680px){
+ .hero-foot{gap:6px}
+ .hero-foot .arrows{gap:6px}
+ .hero .pager{gap:7px}
+ .hero .pager div{gap:0}
+ .hero .pager button{width:clamp(22px,6vw,31px)}
+ .hero .pager button:before{left:2px;right:2px}
+}
+@media(max-width:370px){
+ .hero .pager>span:last-child{display:none}
+ .hero .pager{gap:4px}
+ .hero .pager button{width:21px}
+ .hero-foot .arrows{gap:3px}
+}
 

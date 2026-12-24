@@ -24,6 +24,7 @@ const paths = {
   prev:'<path d="M21 12H3m7-7-7 7 7 7"/>',
   next:'<path d="M3 12h18m-7-7 7 7-7 7"/>',
   out:'<path d="M5 19 19 5H6m13 0v13"/>',
+  pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
   play:'<path d="M8 5v14l11-7Z" fill="currentColor"/>',
   phone:'<path d="M4 3h4l2 5-3 2c1.5 3.4 3.9 5.4 7 7l2-3 5 2v4c-1 4-10 0-14-4S0 4 4 3Z"/>',
   pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -124,7 +125,7 @@ function hero(){
     <div class="panels">${heroData.map(([id,,, , , ,alt],i)=>`<div class="painting ${id} ${!i?'on ready':''}">${i?'<template>':''}<img src="${asset('images/'+id+'.webp')}" alt="${alt}" fetchpriority="${i?'auto':'high'}">${i?'</template>':''}</div>`).join('')}</div>
     <div class="wrap hero-inner"><div class="lines" aria-live="polite">${heroText()}</div>
     <div class="hero-foot"><div class="pager"><span class="current">01</span><div>${heroData.map((d,i)=>`<button aria-label="第 ${i+1} 幅" data-slide="${i}" aria-pressed="${i===0}"></button>`).join('')}</div><span>${pad(heroData.length)}</span></div>
-    <div class="arrows">${arrows('slide')}</div></div></div>
+    <div class="arrows"><button class="round" type="button" data-action="slide-toggle" aria-label="暂停轮播">${icon("pause",20)}</button>${arrows('slide')}</div></div></div>
     <div class="paper-edge"></div></section>`;
 }
 function arrows(id){
@@ -135,17 +136,96 @@ function heroText(){
   return `<div class="phrase"><p class="pre">${context}</p><h1><span>${first}</span><span>${second}<em>${accent}${brush}</em></span></h1>
     <div class="hero-actions">${cta}${link("parents","家长指南"+icon("next",19),"ask")}</div></div>`;
 }
-function step(n){
-  slide=(n+heroData.length)%heroData.length;
-  $('.painting').forEach((el,i)=>{
-    const pending=el.querySelector('template');
-    if(i===slide&&pending){pending.replaceWith(pending.content);el.classList.add('ready')}
-    el.classList.toggle('on',i===slide);
-  });
-  $$('[data-slide]').forEach((el,i)=>el.setAttribute('aria-pressed',i===slide));
-  $('.current').textContent=pad(slide+1);
-  $('.lines').innerHTML=heroText();
+// Leave the current picture visible until the next image finishes loading.
+let carousel;
+function mountCarousel(){
+  carousel?.dispose();
+  carousel=null;
+  const box=$('.hero');
+  if(!box)return;
+  const panels=$$('.painting',box), dots=$$('[data-slide]',box);
+  const toggle=$('[data-action="slide-toggle"]',box)||document.createElement('button');
+  if(!toggle.isConnected){
+    toggle.className='round';
+    toggle.dataset.action='slide-toggle';
+    $('.arrows',box).prepend(toggle);
+  }
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let paused=motion.matches, hover=false, focused=false, visible=true, timer, warmup;
+  const pictures=panels.map(el=>$('img',el));
+  function prepare(i){
+    if(!pictures[i]){
+      const holder=$('template',panels[i]);
+      if(holder)panels[i].append(holder.content);
+      holder?.remove();
+      pictures[i]=$('img',panels[i]);
+      panels[i].classList.add('ready');
+    }
+    return pictures[i];
+  }
+  function schedule(){
+    clearTimeout(timer);
+    clearTimeout(warmup);
+    if(paused||hover||focused||document.hidden||!visible||modal.open)return;
+    const next=(slide+1)%panels.length;
+    if(!navigator.connection?.saveData)warmup=setTimeout(()=>prepare(next),3800);
+    timer=setTimeout(()=>step(next),6800);
+  }
+  function step(n){
+    const next=(n+panels.length)%panels.length;
+    const img=prepare(next);
+    if(img.complete&&!img.naturalWidth){
+      // If a weak connection dropped this picture, allow another attempt.
+      img.src=img.getAttribute('src');
+    }
+    const reveal=()=>{
+      if(slide!==next)return;
+      panels.forEach((el,i)=>el.classList.toggle('on',i===next));
+    };
+    slide=next;
+    if(img.complete&&img.naturalWidth)reveal();
+    else {
+      img.addEventListener('load',reveal,{once:true});
+      img.onerror=()=>{
+        const active=panels.findIndex(el=>el.classList.contains('on'));
+        if(slide===next&&active>=0&&active!==next)step(active);
+      };
+    }
+    panels.forEach((el,i)=>el.setAttribute('aria-hidden',String(i!==slide)));
+    dots.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===slide)));
+    $('.current',box).textContent=pad(slide+1);
+    $('.lines',box).innerHTML=heroText();
+    schedule();
+  }
+  function pause(value){
+    paused=value;
+    toggle.setAttribute('aria-label',paused?'开始轮播':'暂停轮播');
+    toggle.innerHTML=icon(paused?'play':'pause',20);
+    $('.lines',box).setAttribute('aria-live',paused?'polite':'off');
+    schedule();
+  }
+  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(([e])=>{
+    visible=e.isIntersecting;
+    schedule();
+  }):null;
+  observer?.observe(box);
+  box.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule()}});
+  box.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=false;schedule()}});
+  box.addEventListener('focusin',e=>{focused=e.target.matches(':focus-visible');schedule()});
+  box.addEventListener('focusout',()=>{focused=false;schedule()});
+  const preference=()=>pause(motion.matches);
+  motion.addEventListener?.('change',preference);
+  document.addEventListener('visibilitychange',schedule);
+  modal.addEventListener('close',schedule);
+  carousel={step,toggle:()=>{hover=false;focused=false;pause(!paused)},dispose(){
+    clearTimeout(timer);clearTimeout(warmup);observer?.disconnect();
+    document.removeEventListener('visibilitychange',schedule);
+    motion.removeEventListener?.('change',preference);
+    modal.removeEventListener('close',schedule);
+  }};
+  pause(paused);
 }
+function step(n){carousel?.step(n)}
 function tile(p){
   return link('post/'+p.id,`<div class="photo">${p.image?pic(p.image):img('library')}</div><div class="meta">${esc(p.category)}<i></i><time>${dateText(p)}</time></div><h3>${esc(p.title)}</h3>`,'tile');
 }
@@ -408,6 +488,7 @@ function updateShelf(wrap,move=0){
   indicator.style.left=current/n*100+'%';
 }
 function enhanceContent(){
+  mountCarousel();
   const reader=$('.reader');
   if(reader)setLetterPage(reader,0,false,true);
   const current=$('.trail .selected');
@@ -683,6 +764,7 @@ function menu(){
 }
 
 const handlers={zoom,search,film,menu,close:()=>modal.close(),top:()=>{main.focus({preventScroll:true});scrollTo(0,0)},
+  'slide-toggle':()=>carousel?.toggle(),
   'slide-next':()=>step(slide+1),'slide-prev':()=>step(slide-1),
   'art-next':()=>light(lightIndex+1),'art-prev':()=>light(lightIndex-1)};
 function bindEvents(){
@@ -742,10 +824,11 @@ document.addEventListener('keydown',e=>{
   if(modal.open){if(modal.matches('.viewer'))light(lightIndex+dir)}
   else if(e.target.closest('.reader')){e.preventDefault();turnLetter(e.target.closest('.reader'),dir===1?'next':'prev')}
   else if(e.target.closest('.shelf.active')){e.preventDefault();updateShelf(e.target.closest('.shelf'),dir)}
-  else if(e.target.closest('.hero')) step(slide+dir);
+  else if(e.target.closest('.hero')){e.preventDefault();step(slide+dir)}
 });
 window.addEventListener('resize',()=>$$('.shelf').forEach(wrap=>updateShelf(wrap)));
 let touch;
+document.addEventListener('touchcancel',()=>{touch=null},{passive:true});
 document.addEventListener('touchstart',e=>{
   const target=e.target.closest('.hero,.viewer,.reader:not(.continuous)');
   touch=e.touches.length===1&&target?{target,x:e.touches[0].clientX,y:e.touches[0].clientY}:null;
