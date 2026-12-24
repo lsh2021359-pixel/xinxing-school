@@ -166,7 +166,7 @@ function feature(p){
   return `<article class="wrap report">
     <div class="trail">${link('home','首页')}<span>/</span>${link('news','校园动态')}<span>/</span>${esc(topicOf(p))}</div>
     <div class="report-head">
-      <div class="report-label">${esc(topicOf(p))}<i></i><time datetime="${storyDate(p)}">${dateText(p)}</time></div>
+      <div class="report-label">${esc(topicOf(p))}<i></i><span>${byMonth.has(p.id)?'稿件月份':p.id==='ccnu'?'报道日期':'活动日期'}　<time datetime="${storyDate(p)}">${dateText(p)}</time></span>${websitePostDate(p)!==p.date?`<span>官网发布　<time datetime="${websitePostDate(p)}">${websitePostDate(p).replaceAll('-','.')}</time></span>`:''}</div>
       <h1>${esc(p.title)}</h1>
       <p>${esc(p.summary)}</p>
     </div>
@@ -322,12 +322,12 @@ function newsBlock(category='校园新闻'){
 }
 function gallery(limit){
   const data=works().slice(0,limit);
-  return `<div class="gallery">${data.map((p,i)=>`<button class="artwork" data-art="${i}" aria-label="放大观看${esc(p.title)}"><div class="photo">${pic(p.image)}<span>${icon('plus')}</span></div>
-    <b>${esc(p.title)}</b><small>${esc(p.summary)}</small></button>`).join('')}</div>`;
+  return `<div class="gallery">${data.map((p,i)=>`<a href="${href('post/'+p.id)}" class="artwork" data-art="${i}" aria-label="放大观看${esc(p.title)}"><div class="photo">${pic(p.image)}<span>${icon('plus')}</span></div>
+    <b>${esc(p.title)}</b><small>${esc(p.summary)}</small></a>`).join('')}</div>`;
 }
 
-const intro='广州市增城区新星学校创办于 2006 年 9 月，是新星教育集团旗下的一所九年一贯制民办学校，<strong>办学实力位居增城区第一梯队</strong>。';
-const details='学校坐落于新塘镇甘竹山，与四望岗公园相连，设小学部和初中部。自 2016 年起，学校持续推进课堂教学改革，在国家课程之外开设四十余门选修课，形成美育、棒垒球、国防教育三大特色。';
+const intro='广州市增城区新星学校创办于 2006 年 9 月，是新星教育集团旗下的一所九年一贯制民办学校。据校方招生资料，学校<strong>办学实力位居增城区第一梯队</strong>。';
+const details='学校坐落于广州市增城区新塘镇甘竹山路12号，与四望岗公园相连，设小学部和初中部。自 2016 年起，学校持续推进课堂教学改革，在国家课程之外开设四十余门选修课，形成美育、棒垒球、国防教育三大特色。';
 function facts(){
   return `<dl class="facts">${[['2006','年','学校创办'],['56,700','㎡','校园占地'],['54','个','教学班级'],['14,023','㎡','运动场面积']].map(([n,u,label])=>`<div><dt>${label}</dt><dd>${n}<small>${u}</small></dd></div>`).join('')}</dl>`;
 }
@@ -340,6 +340,26 @@ export const references=[
   {name:'广州市增城区人民政府',date:'2025-09-02',label:'退役军人走进新星课堂',detail:'新塘镇退役军人服务站联合镇武装部开展校园宣讲，学生在交流中了解老兵的亲身经历。',url:'https://www.zc.gov.cn/zfxxgkml/gzszcqtyjrswj/gzdt/content/mpost_10427865.html'},
   {name:'广州日报·新花城',date:'2023-03-03',label:'新星学校获授“全国软式棒垒球实验学校”称号',detail:'学校于 2019 年引入棒垒球项目，2021 年获广东省大中小学生棒垒球锦标赛小学组第三名。2023 年 3 月，学校举行授牌仪式。',url:'https://huacheng.gz-cmc.com/pages/2023/03/03/4d57d1abdf17488d9d00e251a8867995.html'}
 ];
+export const tuition={
+  url:'https://www.zc.gov.cn/gzzcfg/gkmlpt/content/10/10389/post_10389850.html',
+  text:'增城区发展和改革局对广州市增城区新星学校的批复自 2025 年秋季起实施。按每生每学期计算，小学学费 11,500 元，初中学费 14,000 元，住宿费 3,000 元。学费按“新生新办法，老生老办法”执行，具体以入学年度及年级的收费公示为准。'
+};
+export const educationPlan={url:scheme,table:'https://www.zc.gov.cn/attachment/8/8015/8015302/10790404.pdf#page=35'};
+export const schoolSummary=school+'位于广州市增城区新塘镇，是新星教育集团旗下的九年一贯制民办学校，设小学部（一至六年级）和初中部（七至九年级）。';
+const coreFacts=[
+  ['办学性质与学段',schoolSummary,'primary','小学部','junior','初中部'],
+  ['办学历程与校址','学校前身华英于 2006 年 9 月开办，2016 年更名为新星学校。现校址为'+address+'，毗邻四望岗公园。','history','办学历程','contact','到校路线'],
+  ['校长与教师团队','卢映晖于 2026 年秋季到任新星学校校长。教师通过集体备课、听课评课和师徒结对开展教研，晚辅时各科老师轮流进班答疑。','teachers','师资教研','post/october-teachers','师徒结对纪实'],
+  ['课程与学习成果','学校在国家课程以外开设四十余门选修课。美育、棒垒球、国防教育是三大特色课程。学生通过学习成果展、古诗词比赛和作品展览展示所学。','outcomes','学习成果','gallery','美育展厅'],
+  ['与高校的合作','2026 年 11 月 27 日，华中师范大学教育学院在广州市增城区新星学校举行实习实践基地授牌仪式，双方就师范生培养、教师发展与美育课程衔接展开交流。','post/ccnu','授牌现场',references[0].url,'华中师大教育学院报道'],
+  ['招生与收费','小学一年级、初中七年级和插班咨询可致电招生办 '+phone+' 或'+teacher+' '+mobile+'。请向招生办核实拟入读年级的学位情况。','admissions','招生入学','post/fee','学费与住宿费']
+];
+function schoolProfile(){
+  const ref=(url,label)=>url.startsWith('https://')?outside(url,label,'more'):url.startsWith('post/')?postLink(url.slice(5),label):more(url,label);
+  return `<section id="profile" class="profile-index"><h2>学校基本信息</h2>
+    <dl>${coreFacts.map(([key,text,a,first,b,second])=>`<div><dt>${key}</dt><dd><p>${text}</p><div class="profile-links">${ref(a,first)}${ref(b,second)}</div></dd></div>`).join('')}</dl>
+  </section>`;
+}
 function schoolRecords(){
   return `<section class="school-records" id="reports"><div>${eyebrow('校园纪事　 /　 IN THE NEWS')}<h2>校外报道</h2></div>
     <div class="coverage">${references.map(r=>`<article><small><time datetime="${r.date}">${r.date.replaceAll('-','.')}</time>　${r.name}</small><h3>${r.label}</h3><p>${r.detail}</p>${outside(r.url,'阅读原文','more')}</article>`).join('')}</div></section>`;
@@ -396,7 +416,7 @@ function home(){
 
 
 const banners={
-  about:['About Xinxing','gate','增城区第一梯队学校　·　九年一贯制教育'],
+  about:['About Xinxing','gate','广州增城新塘　·　九年一贯制民办学校'],
   group:['Xinxing Education Group','aerial-32','从幼儿园到九年一贯制学校。'],
   chair:['From the Chairwoman','xinxing','让爱与尊重伴随孩子成长。'],
   history:['Our History','gate','从 2006 年的四望岗出发。'],
@@ -596,7 +616,7 @@ function content(key){
     return split('xinxing','学校简介',`<p>${intro}</p><p>${details}</p><p>校园建筑面积 21,538 平方米。小学部设 42 个教学班，初中部设 12 个教学班。</p>${filmButton('promo','观看学校宣传片')}`)+facts()
     +`<div class="ideals">${eyebrow('育人宗旨')}<h2>“六个一”培养目标</h2><div>${['一副好身体','一手好字','一副好口才','一项好特长','一份优异的成绩单','一双能发现美的眼睛'].map((v,i)=>`<span><i>0${i+1}</i>${v}</span>`).join('')}</div><p>校风　·　做最好的自己，做最真实的自己</p></div>`
     +row('study','从小学到初中','小学阶段，孩子从倾听、阅读、书写和表达练起。进入七年级，老师指导学生预习、整理笔记、制订复习计划。班主任也会留意孩子能否适应新的作息、融入班级，及时与家长沟通。',more('study','了解教育教学'),true)
-    +schoolRecords()+sectionHead('我们的校园','Campus Films','campus','校园环境')+filmGrid(['promo','aerial','poetry'])+enrol();
+    +schoolProfile()+schoolRecords()+sectionHead('我们的校园','Campus Films','campus','校园环境')+filmGrid(['promo','aerial','poetry'])+enrol();
   case 'group':
     return row('gate','新星教育集团','新星教育集团深耕学前教育与九年一贯制教育，办学足迹延伸至广东广州、东莞、湛江和湖南衡阳等地。广州市增城区新星学校是集团旗下的九年一贯制民办学校，设小学部与初中部。',more('about','了解新星学校'))
     +row('primary','让爱与尊重伴随孩子成长','在新星，老师关心孩子掌握了多少知识，也留意他从什么时候开始愿意开口、愿意为伙伴讲解一道题。每个孩子的步调不同，老师要做的是了解眼前的这个人。',more('chair','阅读董事长寄语'),true);
@@ -627,7 +647,7 @@ function content(key){
     +points([['新星笔记','课堂上，学生记下重点和思路，标出疑问。课后再补充自己的理解，日积月累，笔记就成了自己的复习资料。'],['思维导图','一个单元学完后，学生把核心概念画成一张图，梳理知识之间的联系，把容易混淆的内容放在一起比较。'],['错题整理','找出错因，写清正确的方法，再做一次订正。复习时，学生还可以借助针对重点和易错内容编写的“打点式资料”查漏补缺。']])
     +row('parents','陪孩子适应七年级','新学期，班主任通过谈心和班级活动，了解孩子与同学相处的情况，留意情绪变化和学习压力。家长也可以在家长沙龙里与老师交流学习习惯、青春期沟通和手机使用等问题。',more('teachers','了解家校沟通'),true)+postList('初中部')+enrol();
   case 'teachers':
-    return row('principal','卢映晖校长','2026 年秋季，卢映晖校长到任新星学校。履职时，他已有 32 年一线教学经历、28 年班主任工作经历和 28 年广东民办教育管理经验，曾任黄广附属学校初中部负责人。卢校长倡导以德启智，重视学生品格、学习习惯和自主学习能力的培养。',more('about','了解新星学校'))
+    return row('principal','卢映晖校长','2026 年秋季，卢映晖校长到任新星学校。履职时，他已有 32 年一线教学经历、28 年班主任工作经历和 28 年广东民办教育经历，曾任黄广附属学校初中部负责人。卢校长倡导以德启智，重视学生品格、学习习惯和自主学习能力的培养。',more('about','了解新星学校'))
     +row('tutor','跟进每个学生的学习','学生的基础各有不同。老师结合课堂表现和练习情况，了解学生遇到的困难。晚辅时，各科老师轮流进班，为仍有疑问的学生讲解，帮助他们巩固当天所学。',more('study','了解课堂教学'),true)
     +row('staff','教师教研与交流','老师们通过集体备课和教学研讨，交流学科重点的教法和学生学习中的难点。学校还与华中师范大学教育学院开展合作，围绕师范生培养和美育课程衔接开展交流。',postLink('ccnu','华中师范大学教育学院实习实践基地'))
     +row('parents',teaching[3][1],teaching[3][2],more('chair','阅读董事长家书'),true)+postList('教师风采');
@@ -677,7 +697,7 @@ function content(key){
     return `<section class="guide"><div class="guide-head"><div><small>小学部 · 初中部</small><h2>招生咨询</h2><p>欢迎致电了解学位、报名与来校参观安排。</p></div>${contactLinks()}</div>
       <h2>选择入学阶段</h2><div class="filter">${entryLabels.map((n,i)=>`<button data-entry="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div><div id="entry" aria-live="polite">${entry(0)}</div>
       <noscript>${entryLabels.slice(1).map((n,i)=>`<h3>${n}</h3>${entry(i+1)}`).join('')}</noscript>
-      <h2>招生政策与收费资料</h2><p>请按入学年份核对政策。以下历史计划不代表当前剩余学位。本站不收集学生个人信息，报名请使用教育部门公布的渠道。</p>
+      <h2 id="fees">招生政策与收费资料</h2><p>${tuition.text}</p><div class="links">${outside(tuition.url,'增城区发展和改革局收费批复')}</div><p>请按入学年份核对政策。以下历史计划不代表当前剩余学位。本站不收集学生个人信息，报名请使用教育部门公布的渠道。</p>
       <div class="links">${outside(district,'增城区教育局最新通知')}${policyLink}</div>
       ${list(posts.filter(p=>p.category==='招生入学'||p.id==='fee'))}
       <h2>常见问题</h2>${[['小学毕业可以直接升入本校初中部吗？','校内直升涉及资格审核和办理程序，具体条件与时间请以入学当年招生政策和学校通知为准。'],['如何查询学费和住宿费？','在上方“招生政策与收费资料”中查看公开批复。实际收费项目及标准请以相应年级、入学年度的校方公示为准。'],['想了解老师如何跟进孩子的学习？','老师通过课堂练习了解孩子还有哪些疑问，晚辅时轮流进班答疑。进入初中后，老师还会指导学生使用“新星笔记”、思维导图和错题整理等方法自主复习。'],['校园开放日怎么预约？','请拨打招生办电话 '+phone+' 或联系'+teacher+' '+mobile+'，说明拟入学年级和来访人数，确认可参观的日期和入校安排。']].map(([q,a])=>`<details><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}
@@ -726,8 +746,19 @@ export function publicPaths(rows){
   return [...allPages.map(([k])=>href(k)),...rows.map(p=>'/post/'+p.id)];
 }
 const descriptions={
-  home:'广州市增城区新星学校官网。学校位于广州市增城区新塘镇，设小学部和初中部。了解学校教学、美育、棒垒球、国防教育、校园动态与招生入学。',
-  about:'广州市增城区新星学校位于广州增城新塘镇，2006 年创办，开设小学和初中。查阅学校概况、美育与棒垒球课程、师范生实习实践基地及校外报道。',
+  home:schoolSummary+'了解课堂教学、美育、棒垒球、国防教育及招生入学。',
+  about:schoolSummary+'查阅校址、办学历程、师资、特色课程、实习实践基地及校外报道。',
+  news:school+'校园动态，按教育教学、家校共育、校园生活、教师成长及招生入学查阅校方图文。',
+  notices:school+'通知公告，查阅增城区教育局招生方案与学校收费批复，请留意适用学年。',
+  group:'新星教育集团办学概况及其所属的广州市增城区新星学校。了解集团教育理念、办学区域和小学、初中教育。',
+  history:school+'办学历程。前身华英于2006年9月在增城新塘开办，2016年更名为新星学校。了解学校课程建设和校园发展。',
+  campus:school+'校园位于'+address+'，查看林荫道、教室、校园书屋、美术小院与运动场。',
+  gallery:school+'美育展厅，展出学生的绘画、陶艺、剪纸和综合材料作品。',
+  outcomes:school+'学习成果，查看学生讲题、作业改进、课堂表达和学习成果展的记录。',
+  films:school+'校园影像，包括学校宣传片、校园航拍、学习成果展、美育作品和国防教育活动。',
+  programs:school+'特色课程，包括美育、棒垒球和国防教育。了解学生如何在艺术馆、运动场和社区里学习。',
+  chair:'新星教育集团董事长肖珊写给广州市增城区新星学校家长的2027年新年家书《岁月向前，孩子向上》。',
+  magazine:school+'校刊《星坐标》，记录学生的观察、写作、绘画和校园生活。',
   study:'广州市增城区新星学校的课堂教学、课后答疑与家校沟通。小学部注重阅读和表达，初中部指导学生整理笔记和错题。',
   teachers:'了解广州市增城区新星学校的教师教研、课堂跟进与师范生培养，查阅华中师范大学教育学院实习实践基地授牌报道。',
   arts:'广州市增城区新星学校美育课程，从美术课堂、学生作品展到“星无界”社区美育坊。',
@@ -754,9 +785,13 @@ export function renderSite(template,path,rows,site,{directory=false,information}
   const image=site+(information?'/images/xinxing.webp':page.image);
   const org={'@id':site+'/#school'};
   const website={'@id':site+'/#website'};
+  const sources=item?[...new Set(item.body.split('\n').map(line=>line.trim()).filter(line=>/^https:\/\/[^\s]+$/.test(line)))]:[];
+  if(path==='/admissions'||path==='/parents')sources.push(tuition.url);
+  if(path==='/admissions')sources.push(educationPlan.url);
+  if(path==='/about')sources.push(...references.map(r=>r.url));
   const structured={'@context':'https://schema.org','@graph':[
-    {...org,'@type':'School',name:school,alternateName:['增城区新星学校','新星学校'],url:site+'/',foundingDate:'2006-09',
-      description:'广州市增城区新星学校是新星教育集团旗下的九年一贯制民办学校，设小学部（一至六年级）和初中部（七至九年级），开设美育、棒垒球和国防教育特色课程。',
+    {...org,'@type':'School',name:school,legalName:school,alternateName:['增城区新星学校','新星学校'],url:site+'/',foundingDate:'2006-09',
+      description:schoolSummary+'学校开设美育、棒垒球和国防教育特色课程。',mainEntityOfPage:{'@id':site+'/about'+(directory?'/':'')+'#content'},
       hasMap:map,contactPoint:[
         {'@type':'ContactPoint',contactType:'招生咨询',name:'招生办',telephone:'+86-20-82771593',availableLanguage:'zh-CN'},
         {'@type':'ContactPoint',contactType:'招生咨询',name:teacher,telephone:'+86-'+mobile,availableLanguage:'zh-CN'}
@@ -768,14 +803,24 @@ export function renderSite(template,path,rows,site,{directory=false,information}
     {...website,'@type':'WebSite',url:site+'/',name:school,inLanguage:'zh-CN',publisher:org},
     {'@type':item?'Article':'WebPage','@id':url+'#content',url,name:page.title,description,image,
       inLanguage:'zh-CN',isPartOf:website,about:org,publisher:org,
-      ...(path==='/about'?{citation:references.map(r=>r.url)}:{}),
+      ...(sources.length?{citation:sources}:{}),
+      ...(path==='/about'||path==='/'?{mainEntity:org}:{}),
       ...(layout.questions?{mainEntity:layout.questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}:{}),
-      ...(item?{headline:item.title,datePublished:websitePostDate(item),articleSection:topicOf(item)}:{} )}
+      ...(item?{headline:item.title,datePublished:websitePostDate(item),articleSection:topicOf(item),author:org,mainEntityOfPage:url}:{} )}
   ]};
-  const searchTitle=item?.id==='transfer-spring'?'2027年春季插班咨询 · '+school:item?.id==='memorial-day'?'烈士纪念日，一朵亲手做的花 · '+school:page.title;
+  const searchTitle=item?.id==='ccnu'?'华中师范大学教育学院实习实践基地落户'+school:
+    item?.id==='fee'?school+'学费及住宿费标准（2025年秋季起）':
+    item?.id==='policy'?'2026年增城区招生方案 · '+school:
+    item?.id==='plan'?'2026学年小学和初中招生计划 · '+school:
+    item?.id==='transfer-spring'?'2027年春季插班咨询 · '+school:item?.id==='memorial-day'?'烈士纪念日，一朵亲手做的花 · '+school:page.title;
   const fields={title:esc(searchTitle),description:esc(description),structured:scriptData(structured),
-    url:esc(url),type:item?'article':'website',image:esc(image),head,foot,body:layout.html??page.html,posts:scriptData(rows)};
-  return template.replace(/\{\{(\w+)\}\}/g,(_,key)=>fields[key]??'');
+    url:esc(url),type:item?'article':'website',image:esc(image),head,foot,body:layout.html??page.html,posts:scriptData(template.includes('data-search="search.json')?rows.map(p=>{
+      if(p.category==='美育作品')return p;
+      const {body,...summary}=p;
+      return summary;
+    }):rows)};
+  return template.replace('href="#main"','href="'+esc(new URL(url).pathname)+'#main"')
+    .replace(/\{\{(\w+)\}\}/g,(_,key)=>fields[key]??'');
 }
 function route(){
   if(modal.open)modal.close();
@@ -810,7 +855,7 @@ function light(i){
   const p=data[lightIndex];
   show('viewer',p.title,`<div class="stage" tabindex="0"><button data-action="zoom" class="zoomable" aria-label="放大作品">${pic(p.image,p.title,true)}</button></div>
     <div class="caption"><div><small>${pad(lightIndex+1)} / ${pad(data.length)}　 ${esc(p.summary)}</small>
-     <h2>${esc(p.title)}</h2>${paragraphs(p.body)}</div><div class="arrows">${arrows('art')}</div></div>`);
+     <h2>${esc(p.title)}</h2>${paragraphs(p.body)}${more('post/'+p.id,'查看作品详情')}</div><div class="arrows">${arrows('art')}</div></div>`);
 }
 function zoom(e){
   const stage=$('.stage',modal), button=$('.zoomable',stage),rect=button.getBoundingClientRect();
@@ -822,6 +867,18 @@ function zoom(e){
     stage.scrollTop=button.offsetHeight*y-stage.clientHeight/2;
     stage.focus({preventScroll:true});
   }
+}
+let fullText;
+function loadArticleText(){
+  const path=$('#published')?.dataset.search;
+  if(!path)return;
+  if(!fullText)fullText=fetch(path,{credentials:'omit'}).then(res=>{
+    if(!res.ok)throw Error('全文暂未加载');
+    return res.json();
+  }).then(index=>{
+    for(const p of posts)if(typeof index[p.id]==='string')p.body=index[p.id];
+  }).catch(()=>{fullText=null});
+  return fullText;
 }
 function search(){
   show('find','站内搜索',`<h2>站内搜索</h2><label>${icon('search',25)}<input type="search" placeholder="搜索栏目、文章与作品" aria-label="输入搜索内容" maxlength="120"></label><div id="results" aria-live="polite"></div>`);
@@ -841,6 +898,7 @@ function search(){
     out.innerHTML=!q?`<p>常用入口</p><div class="links">${['parents','admissions','primary','junior','arts','contact'].map(k=>link(k,names[k])).join('')}</div>`:
       `<p>找到 ${pages.length+matches.length+clips.length} 条结果</p>${pages.map(([k,n])=>more(k,n)).join('')}${matches.map(p=>more('post/'+p.id,esc(p.title))).join('')}${clips.map(id=>filmButton(id,filmData[id][0],'search-film')).join('')}${!pages.length&&!matches.length&&!clips.length?'<p>请换个关键词试试，例如「美育」或「招生」。</p>':''}`;
   }
+  loadArticleText()?.then(()=>{if(input.isConnected&&input.value)refresh()});
   input.oninput=refresh;
   input.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing && input.value.trim())$('a',out)?.click() };
   refresh();
@@ -907,7 +965,7 @@ document.addEventListener('click',e=>{
     $('#lesson-view').innerHTML=teachingDetail(+detail);
   }
   if(target!=null)step(+target);
-  if(art!=null)light(+art);
+  if(art!=null&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();light(+art)}
   if(tab){
     $('.news-block').innerHTML=newsBlock(tab);
     $('[data-tab="'+tab+'"]').focus({preventScroll:true});

@@ -319,7 +319,7 @@ dialog::backdrop{background:#061937b8;backdrop-filter:blur(5px)}
  .play-film>span{width:37px}
  .play-film{font-size:14px}
  .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:23px 15px}
- .arts-block .gallery button:first-child{grid-column:1/-1}
+ .arts-block .gallery .artwork:first-child{grid-column:1/-1}
  .artwork b{margin:9px 0 3px;font-size:17px}
  .artwork small{font-size:13px}
  .artwork .photo span{width:28px;bottom:9px;right:9px}
@@ -926,4 +926,18 @@ figure{margin:0}
  .reading blockquote{font-size:19px;margin:22px 0;padding:16px 19px}
  .reading .end{margin-top:26px}
 }
+.profile-index{margin-top:var(--space);scroll-margin-top:120px}
+.profile-index h2{font:700 clamp(24px,2.3vw,36px)/1.5 var(--serif);color:var(--blue);margin-bottom:23px}
+.profile-index dl{margin:0;border-top:2px solid var(--blue);border-bottom:1px solid var(--line)}
+.profile-index dl>div{display:grid;grid-template-columns:21% 1fr;align-items:start;gap:3%;padding:22px 0}
+.profile-index dl>div+div{border-top:1px solid var(--line)}
+.profile-index dt{color:var(--blue);font:700 clamp(18px,1.38vw,22px)/1.75 var(--serif)}
+.profile-index dd,.profile-index p{margin:0}
+.profile-index p{font-size:17px;line-height:1.95;text-indent:2em;color:var(--copy)}
+.profile-links{display:flex;gap:7px 28px;flex-wrap:wrap;margin:9px 0 0}
+.profile-links .more{font-size:15px;gap:6px;margin:0}
+.report-label{flex-wrap:wrap;row-gap:4px}
+.report-label span+span{font-size:14px;font-weight:400;color:var(--copy);letter-spacing:.02em}
+.caption .more{margin-top:14px;color:inherit;font-size:15px}
+@media(max-width:700px){.profile-index dl>div{display:block;padding-block:16px}.profile-index dt{margin-bottom:6px}.profile-index p{font-size:16px}.profile-links{gap:8px 18px}.report-label span+span{flex-basis:100%}}
 
