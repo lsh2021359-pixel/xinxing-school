@@ -218,6 +218,12 @@ function wxBody(p){
   }
   return out.join('');
 }
+// Keep two short Chinese clauses together on narrow displays.
+function articleTitle(value){
+  const clauses=value.match(/^([^，：]{3,11}[，：])([^，：]{4,12})$/u);
+  if(!clauses)return esc(value);
+  return clauses.slice(1).map(s=>'<span class="title-unit">'+esc(s)+'</span>').join('');
+}
 function wxArticle(p){
   const all=posts.filter(row=>isChronicle(row)&&row.topic===p.topic);
   const next=all[(all.indexOf(p)+1)%all.length];
@@ -231,7 +237,7 @@ function wxArticle(p){
     <div class="trail">${link('home','首页')}<span>/</span>${link('news','校园动态')}<span>/</span>${link('chronicles','新星纪事')}</div>
     <div class="report-head">
       <div class="report-label">${esc(p.topic)}<i></i>${p.eventDate?'校园报道':p.id==='story-defense-curriculum'?'课程纪实':'往期回顾'}</div>
-      <h1>${esc(p.title)}</h1>
+      <h1>${articleTitle(p.title)}</h1>
       <div class="wx-credit"><span>${school}</span>${p.eventDate||p.originalDate?`<span>${p.eventDate?'活动时间':'原文发布'}　<time datetime="${p.eventDate||p.originalDate}">${(p.eventDate||p.originalDate).replaceAll('-','.')}</time></span>`:''}</div>
     </div>
     <div class="wx-layout">
@@ -251,7 +257,8 @@ function journal(){
   const items=newsItems();
   const topics=['全部',...new Set(items.map(topicOf))];
   return `<div class="editions news-index as-list">
-      <div class="news-tools"><h2>校园动态</h2>
+      <div class="news-tools"><h2>动态一览</h2>
+        ${posts.some(isChronicle)?'<div class="wx-entry">'+more('chronicles','新星纪事 · '+posts.filter(isChronicle).length+' 篇')+'</div>':''}
         <div class="layouts" role="group" aria-label="显示方式" hidden>
          <button type="button" data-layout="list" aria-pressed="true"><i aria-hidden="true"></i>列表</button>
          <button type="button" data-layout="grid" aria-pressed="false"><i aria-hidden="true"></i>图文</button>
@@ -491,16 +498,16 @@ function recentNews(){
   const recent=items.filter(p=>p!==lead).slice(0,8);
   const feature=lead?link('post/'+lead.id,`
     <div class="recent-cover">${pic(lead.image||'/images/paper.webp')}</div>
-    <div class="recent-label">美育专栏 <i></i> <time datetime="${lead.date}">${dateText(lead)} 发布</time></div>
+    <div class="recent-label">${spark}美育专栏 <i></i> <time datetime="${lead.date}">${dateText(lead)} 发布</time></div>
     <h3>${esc(lead.title)}</h3>`,'recent-feature'):'';
   const feed=`<ol class="recent-list" aria-label="近期校园动态">${recent.map(p=>`<li>${link('post/'+p.id,
-    `<time datetime="${storyDate(p)}">${dateText(p)}</time><span class="recent-title">${esc(recentTitles[p.id]||p.title)}</span>${icon('next',17)}`)}</li>`).join('')}</ol>`;
+    `<time datetime="${storyDate(p)}">${dateText(p)}</time><span class="recent-title">${articleTitle(recentTitles[p.id]||p.title)}</span>${icon('next',17)}`)}</li>`).join('')}</ol>`;
   return `<div class="recent-columns">${feature}${feed}</div>`;
 }
 function newsBlock(category='校园新闻'){
   const isNews=category==='校园新闻';
   return `<div class="section-head">${heading('近期动态','Campus News')}
-   <div class="tabs">${['校园新闻','通知公告'].map(n=>`<button data-tab="${n}" aria-pressed="${category===n}">${n}</button>`).join('')}${more(isNews?'news':'notices','全部动态')}</div></div>
+   <div class="tabs" role="group" aria-label="切换动态栏目">${['校园新闻','通知公告'].map(n=>`<button data-tab="${n}" aria-pressed="${category===n}">${n}</button>`).join('')}${more(isNews?'news':'notices','全部动态')}</div></div>
    ${isNews?recentNews():list(by(category).slice(0,3))}${isNews&&posts.some(isChronicle)?'<div class="wx-home">'+more('chronicles','浏览新星纪事')+'</div>':''}`;
 }
 function gallery(limit){
@@ -571,8 +578,8 @@ function teachingDetail(i){
 function lesson(){
   return `<section class="lesson"><div class="wrap block">
     <div class="section-head">${heading('教育教学','Teaching & Learning')}${more('study','了解教学')}</div>
-    <div class="lesson-tabs">${teaching.map(([name],i)=>`<button data-lesson="${i}" aria-pressed="${i===0}"><small>0${i+1}</small>${name}</button>`).join('')}</div>
-    <div id="lesson-view" aria-live="polite">${teachingDetail(0)}</div>
+    <div class="lesson-layout"><div class="lesson-tabs" role="group" aria-label="教学专题">${teaching.map(([name],i)=>`<button data-lesson="${i}" aria-controls="lesson-view" aria-pressed="${i===0}"><small>0${i+1}</small>${name}</button>`).join('')}</div>
+    <div id="lesson-view" aria-live="polite">${teachingDetail(0)}</div></div>
     ${stages()}</div></section>`;
 }
 const features=[
@@ -583,7 +590,7 @@ const features=[
 ];
 function pathways(){
   return `<section class="paths"><div class="wrap block"><div class="section-head">${heading('特色教育','Beyond the Classroom')}${more('programs','全部专题')}</div>
-   <div class="pathgrid">${features.map(([id,label,title,photo])=>link(id,`${imageOf(photo)}<div><h3>${label}</h3><p>${title}</p></div><span class="round">${icon('out')}</span>`)).join('')}</div></div></section>`;
+   <div class="pathgrid">${features.map(([id,label,title,photo],index)=>link(id,`${imageOf(photo)}<div><small aria-hidden="true">${pad(index+1)}</small><h3>${label}</h3><p>${title}</p></div><span class="round">${icon('out')}</span>`)).join('')}</div></div></section>`;
 }
 function invite(){
   return `<div class="invitation">${imageOf('aerial-32')}<div class="wrap"><div><h2>欢迎走进新星</h2><p>小学一年级、初中七年级及转学咨询</p></div><div class="actions">${go('admissions','入学指引')}${contactLinks()}</div></div></div>`;
@@ -881,7 +888,7 @@ function content(key){
   case 'magazine': return `<div class="journal"><h2>《星坐标》封面选登</h2><p>七期校刊，450 余份作品。这里选取其中六期封面，沿着一幅幅画，回看同学们的校园记忆。</p>${shelf('校刊封面',`<div class="covers">${[1,2,3,4,5,6].map(n=>imageOf('issue'+n,'《星坐标》校刊封面选登 '+n)).join('')}</div>`)}</div>`;
   case 'films':return filmsPage();
   case 'chronicles':return springHighlight()+wxCollection();
-  case 'news':return springHighlight()+(posts.some(isChronicle)?'<div class="wx-entry">'+more('chronicles','新星纪事 · '+posts.filter(isChronicle).length+' 篇')+'</div>':'')+journal();
+  case 'news':return springHighlight()+journal();
   case 'notices':return springHighlight()+list(by('通知公告'));
   case 'parents':
   case 'admissions':
