@@ -125,6 +125,42 @@ const storyTopics={
   "visitors": "校园生活",
   "seeing": "教育教学"
 };
+// The same one-sentence introduction appears in the homepage and both archive views.
+const newsBriefs={
+  "seeing": "一只纸盒添上屋顶和街道，就成了孩子眼里的一座城。跟着镜头，用 58 秒看孩子们怎样把想象变成作品。",
+  "story-campus-visit": "当上大学老师的郭珈霖，回来看望儿时的园长肖珊。",
+  "family-meetings": "开学时和最近的作业摆在一起，家长看到了孩子的进步。",
+  "story-math-day": "小学部把数学课搬到操场，孩子们拼七巧板、解数独。",
+  "story-teachers-nov": "罗老师每周分享孩子在校的点滴，陈老师把错题做成互动练习。",
+  "ccnu": "走过美术小院和图书馆，两校老师坐下来谈师范生培养。",
+  "midterm-awards": "中学部为“拼搏之星”颁奖，两位同学上台分享学习心得。",
+  "class-routines": "从双手扶书到整队集合，一年级孩子怎样养成好习惯？",
+  "story-sports-day": "孩子们在跑道上交接棒，平日站讲台的老师也握紧了拔河绳。",
+  "transfer-spring": "一至八年级有少量学位，家长可填写预登记表或预约到校参观。",
+  "forest-study": "从沙水实践区走到林间步道，孩子们有机会近距离观察鸟儿。",
+  "learning-motivation": "老师们坐到学生的位置上，体会怎样的表扬能说到孩子心里。",
+  "story-pioneers-2026": "三年级队员为新队员系上红领巾，二年级孩子面向队旗宣誓。",
+  "poetry-contest": "从诗词抢答到飞花令，增城南片区八所小学的五年级学生同台切磋。",
+  "september-growth": "翻开每周成长记录，九年级师生一起回顾早读和晚修里的点滴进步。",
+  "october-teachers": "从师徒结对到班主任经验分享，老师们交流怎样备好一堂课、带好一个班。",
+  "nanshan-weekend": "教职工和家人相约南香山，沿山间小路散步，在草坪上相聚。",
+  "holiday-stories": "国庆假期，孩子们用镜头记录家乡的街巷，也记录第一次独立做饭。",
+  "memorial-day": "师生来到烈士纪念碑前，参加公祭，听老兵讲述往事。",
+  "growing-up": "七年级的青春期课堂，谈身体的变化，也谈同伴相处和自我保护。",
+  "traffic-safety": "站到车旁，孩子们亲身体验哪些地方是驾驶员的视线盲区。",
+  "teachers-day": "教师节的舞台上，老师们唱歌、讲故事，也为身边的同事鼓掌。",
+  "autumn-opening": "开学典礼上，七年级新生牵起一年级小朋友的手，一起走进新学期。",
+  "transition": "一年级孩子学习自己接水、找老师，七年级新生在集体生活中练习合作。",
+  "visitors": "在新塘镇退役军人服务站和镇武装部的邀请下，老兵为孩子们讲述亲身经历。",
+  "softball": "从校队到各个年级，孩子们学着接稳一个球，和队友完成一次防守。"
+};
+function newsBrief(p){
+  const text=newsBriefs[p.id]||p.summary;
+  if(!text)return '';
+  const parts=text.match(/^([^，。]{7,15}，)([^，。]{7,16}[。？])$/u);
+  const line=parts?parts.slice(1).map(part=>'<span>'+esc(part)+'</span>').join(''):esc(text);
+  return '<small class="news-brief">'+line+'</small>';
+}
 const archivedIds=new Set(["learning-motivation","forest-study","memorial-day","growing-up","poetry-contest","october-teachers","class-routines","holiday-stories","nanshan-weekend","september-growth","midterm-awards","family-meetings","ccnu","transfer-spring","teachers-day","traffic-safety","autumn-opening"]);
 const archivedStory=p=>archivedIds.has(p.id);
 export const websitePostDate=p=>p.id!=='ccnu'&&archivedStory(p)?'2026-12-24':p.date;
@@ -479,13 +515,18 @@ function mountCarousel(){
 }
 function step(n){carousel?.step(n)}
 function tile(p){
-  return link('post/'+p.id,`<div class="photo">${p.image?pic(p.image):img('library')}</div><div class="meta">${esc(topicOf(p))}<i></i><time datetime="${storyDate(p)}">${dateText(p)}</time></div><h3>${esc(p.title)}</h3>`,'tile');
+  return link('post/'+p.id,`<div class="photo">${p.image?pic(p.image):img('library')}</div><div class="meta">${esc(topicOf(p))}<i></i><time datetime="${storyDate(p)}">${dateText(p)}</time></div><div class="news-copy"><h3>${articleTitle(p.title)}</h3>${newsBrief(p)}</div>`,'tile');
 }
 function list(items){
   return items.length?`<div class="list">${items.map(p=>link('post/'+p.id,`<time>${dateText(p)}</time><span><b>${esc(p.title)}</b><small>${esc(p.summary)}</small></span>${icon('next')}`)).join('')}</div>`:`<p class="empty">${failed?'内容暂时无法加载，请刷新重试。':'本栏目暂无新内容。'}</p>`;
 }
 function cards(items){
   return items.length?`<div class="cards">${items.map(tile).join('')}</div>`:list([]);
+}
+function recentDate(p){
+  const date=storyDate(p);
+  const year=date.slice(0,4), day=date.slice(5).replace('-','.');
+  return `<time datetime="${esc(date)}"><span>${esc(year)}</span><span>.</span><span${date.length===7?' class="month-only"':''}>${esc(day)}</span></time>`;
 }
 function recentNews(){
   const items=schoolNews();
@@ -494,9 +535,9 @@ function recentNews(){
   const feature=lead?link('post/'+lead.id,`
     <div class="recent-cover">${pic(lead.image||'/images/paper.webp')}</div>
     <div class="recent-label">${spark}美育专栏 <i></i> <time datetime="${lead.date}">${dateText(lead)} 发布</time></div>
-    <h3>${esc(lead.title)}</h3>`,'recent-feature'):'';
+    <div class="news-copy"><h3>${esc(lead.title)}</h3>${newsBrief(lead)}</div>`,'recent-feature'):'';
   const feed=`<ol class="recent-list" aria-label="近期校园动态">${recent.map(p=>`<li>${link('post/'+p.id,
-    `<time datetime="${storyDate(p)}">${dateText(p)}</time><span class="recent-title">${articleTitle(p.title)}</span>${icon('next',17)}`)}</li>`).join('')}</ol>`;
+    `${recentDate(p)}<span class="news-copy"><span class="recent-title">${articleTitle(p.title)}</span>${newsBrief(p)}</span>${icon('next',17)}`)}</li>`).join('')}</ol>`;
   return `<div class="recent-columns">${feature}${feed}</div>`;
 }
 function newsBlock(category='校园新闻'){

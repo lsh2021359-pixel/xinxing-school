@@ -1164,7 +1164,7 @@ figure{margin:0}
 .recent-columns{display:grid;grid-template-columns:minmax(0, .84fr) minmax(0,1.16fr);gap:clamp(30px,3.55vw,58px);align-items:stretch}
 .recent-feature{display:grid;grid-template-rows:minmax(0,1fr) auto auto}
 .recent-cover{position:relative;min-height:195px;overflow:hidden;background:#ebe8de}
-.recent-cover img{position:absolute;width:100%;height:100%;object-fit:cover}
+.recent-cover img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:42% center}
 .recent-label{font-size:13px;color:#855d24;display:flex;align-items:center;gap:10px;margin:15px 0 6px}
 .recent-label i{width:26px;height:1px;background:#c8b794}
 .recent-label time{font-size:13px;color:var(--muted)}
@@ -1172,10 +1172,22 @@ figure{margin:0}
 .recent-list{list-style:none;padding:0;border-top:2px solid var(--blue);align-self:start}
 .recent-list:only-child{grid-column:1/-1}
 .recent-list li{border-bottom:1px solid var(--line)}
-.recent-list a{display:grid;grid-template-columns:5.45em minmax(0,1fr) auto;gap:clamp(12px,1.1vw,18px);align-items:center;padding:clamp(10px,.76vw,13px) 0;line-height:1.55}
+.recent-list a{display:grid;grid-template-columns:5.45em minmax(0,1fr) auto;gap:clamp(12px,1.1vw,18px);align-items:start;padding:clamp(8px,.65vw,11px) 0;line-height:1.5}
 .recent-list time,.as-list .tile .meta time{font:500 14px/1.6 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;color:#576d85}
-.recent-title{font-weight:500;font-size:var(--text);text-wrap:balance}
-.recent-list svg{color:#9e814d}
+.news-copy{min-width:0;container-type:inline-size}
+.recent-feature .news-copy h3{text-wrap:balance}
+@container (max-width: 29rem){
+ .news-copy .title-separator{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .news-copy .title-sub{display:block;font:500 14px/1.65 "PingFang SC","Microsoft YaHei",sans-serif;color:#435975}
+}
+.news-brief{display:block;margin-top:4px;color:#576a7d;font-size:14px;font-weight:400;line-height:1.65;letter-spacing:.01em;text-wrap:pretty}
+.recent-feature .news-brief{margin-top:7px;line-height:1.8;text-wrap:balance}
+.news-index:not(.as-list) .news-copy :is(h3,.news-brief){text-wrap:balance}
+.news-index:not(.as-list) .news-brief>span,.news-index .title-unit{display:inline-block;max-width:100%}
+.recent-list .news-brief{font-size:clamp(13px,.94vw,14px);margin-top:2px;line-height:1.55}
+.recent-title{display:block;font-weight:500;font-size:clamp(15.5px,1.1vw,17px);text-wrap:balance}
+.recent-list time{padding-top:2px}
+.recent-list svg{color:#9e814d;margin-top:4px}
 .recent-list a:hover,.recent-list a:focus-visible,.recent-feature:hover{color:#1459a1}
 .recent-list a:is(:hover,:focus-visible) .recent-title{text-decoration:underline;text-underline-offset:4px}
 .news-block .wx-home{margin-top:14px}
@@ -1366,7 +1378,9 @@ footer b{font-size:15px}
 .news-tools .layouts{margin-left:auto}
 .layouts button{font-size:14px;padding:7px 15px}
 .news-topics:not([hidden]){padding-bottom:12px}
-.news-index.as-list .tile{padding-block:14px}
+.news-index.as-list .tile{padding-block:12px}
+.news-index.as-list .news-brief{margin-top:2px}
+.news-index.as-list .tile .meta{align-self:start}
 @media(min-width:701px){.wx-intro small{font-size:13px;margin:14px 0 7px}}
 .report-label,.report-label time,.wx-credit{font-size:14px}
 .wx-copy h2,.reading h2{font-size:var(--sub)}
@@ -1400,6 +1414,8 @@ footer b{font-size:15px}
  .news-block .tabs button{font-size:14px}
  .news-block .recent-list a{padding-block:11px;min-height:46px}
  .recent-title{letter-spacing:.005em}
+ .recent-list .news-brief,.news-index .news-brief{font-size:13px;line-height:1.6;margin-top:4px;text-wrap:pretty}
+ .news-brief>span{display:inline-block;max-width:100%}
  .recent-list time{font-size:12px}
  .recent-list a{grid-template-columns:71px minmax(0,1fr);gap:10px}
  .more{font-size:14px;gap:7px}
@@ -1469,7 +1485,7 @@ footer b{font-size:15px}
  .report-head h1:has(.title-unit),.recent-title:has(.title-unit){text-wrap:wrap}
  .title-separator{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  .title-sub{display:block;font-size:.91em;line-height:1.65;text-wrap:balance}
- .recent-title .title-sub{font-size:14px;color:#435975}
+ .recent-title .title-sub,.news-index .title-sub{font:500 14px/1.65 "PingFang SC","Microsoft YaHei",sans-serif;color:#435975}
  .report-head h1 .title-sub{margin-top:.24em;font-size:.8em;font-weight:500}
  .report .trail{min-height:46px}
  .spring-article .report-head h1{line-height:1.53}
@@ -1478,6 +1494,11 @@ footer b{font-size:15px}
  .hero .painting.xinxing:after{background:linear-gradient(0deg,#051a38b8,transparent 21%,transparent 37%,#041e4b9c 70%,#051d42db)}
 }
 @media(max-width:510px){
+ .news-block .recent-list a{grid-template-columns:46px minmax(0,1fr);gap:16px;align-items:start}
+ .recent-list time{display:flex;flex-direction:column-reverse;align-items:center;gap:2px;font:12px/1.3 Georgia,serif;color:#637387}
+ .recent-list time span:nth-child(2){display:none}
+ .recent-list time span:last-child{font-size:16px;color:#294c72}
+ .recent-list time .month-only:after{content:"月";font-size:13px}
  .trail>div:has(>a:nth-child(4)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px;font-size:clamp(12px,3.4vw,14px)}
  .trail>div:has(>a:nth-child(4)) a{justify-self:start;min-height:39px}
  .trail>div:has(>a:nth-child(4)) a.selected{color:var(--blue)}
