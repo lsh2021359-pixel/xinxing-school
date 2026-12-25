@@ -1,0 +1,48 @@
+name: Search submissions
+on:
+  push:
+    branches: [main]
+    paths: ['**/*.html', 'sitemap.xml', '.github/search.mjs', '.github/workflows/search.yml']
+  schedule:
+    - cron: '27 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: school-search
+  cancel-in-progress: false
+jobs:
+  submit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+            **/index.html
+            /sitemap.xml
+            /*.txt
+      - name: Load receipts
+        run: |
+          git fetch --depth=1 origin refs/heads/search-state:refs/remotes/origin/search-state
+          git show origin/search-state:state.json > "$RUNNER_TEMP/state.json"
+      - name: Submit public pages
+        env:
+          BAIDU_TOKEN: ${{ secrets.BAIDU_TOKEN }}
+        run: node .github/search.mjs "$RUNNER_TEMP/state.json"
+      - name: Save progress
+        if: always()
+        run: |
+          set -eu
+          file="$RUNNER_TEMP/state.json"
+          test -s "$file"
+          blob=$(git hash-object -w "$file")
+          if [ "$blob" = "$(git rev-parse origin/search-state:state.json)" ]; then exit 0; fi
+          tree=$(printf '100644 blob %s\tstate.json\n' "$blob" | git mktree)
+          commit=$(git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" -p origin/search-state -m "Update public URL submission receipts")
+          git push origin "$commit:refs/heads/search-state"
