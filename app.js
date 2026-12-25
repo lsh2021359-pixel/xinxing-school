@@ -125,41 +125,54 @@ const storyTopics={
   "visitors": "校园生活",
   "seeing": "教育教学"
 };
-// The same one-sentence introduction appears in the homepage and both archive views.
+// Short editorial introductions for the news feed. New posts default to their published summaries.
 const newsBriefs={
-  "seeing": "一只纸盒添上屋顶和街道，就成了孩子眼里的一座城。跟着镜头，用 58 秒看孩子们怎样把想象变成作品。",
-  "story-campus-visit": "当上大学老师的郭珈霖，回来看望儿时的园长肖珊。",
-  "family-meetings": "开学时和最近的作业摆在一起，家长看到了孩子的进步。",
-  "story-math-day": "小学部把数学课搬到操场，孩子们拼七巧板、解数独。",
-  "story-teachers-nov": "罗老师每周分享孩子在校的点滴，陈老师把错题做成互动练习。",
-  "ccnu": "走过美术小院和图书馆，两校老师坐下来谈师范生培养。",
-  "midterm-awards": "中学部为“拼搏之星”颁奖，两位同学上台分享学习心得。",
-  "class-routines": "从双手扶书到整队集合，一年级孩子怎样养成好习惯？",
-  "story-sports-day": "孩子们在跑道上交接棒，平日站讲台的老师也握紧了拔河绳。",
-  "transfer-spring": "一至八年级有少量学位，家长可填写预登记表或预约到校参观。",
-  "forest-study": "从沙水实践区走到林间步道，孩子们有机会近距离观察鸟儿。",
-  "learning-motivation": "老师们坐到学生的位置上，体会怎样的表扬能说到孩子心里。",
-  "story-pioneers-2026": "三年级队员为新队员系上红领巾，二年级孩子面向队旗宣誓。",
-  "poetry-contest": "从诗词抢答到飞花令，增城南片区八所小学的五年级学生同台切磋。",
-  "september-growth": "翻开每周成长记录，九年级师生一起回顾早读和晚修里的点滴进步。",
-  "october-teachers": "从师徒结对到班主任经验分享，老师们交流怎样备好一堂课、带好一个班。",
-  "nanshan-weekend": "教职工和家人相约南香山，沿山间小路散步，在草坪上相聚。",
-  "holiday-stories": "国庆假期，孩子们用镜头记录家乡的街巷，也记录第一次独立做饭。",
-  "memorial-day": "师生来到烈士纪念碑前，参加公祭，听老兵讲述往事。",
-  "growing-up": "七年级的青春期课堂，谈身体的变化，也谈同伴相处和自我保护。",
-  "traffic-safety": "站到车旁，孩子们亲身体验哪些地方是驾驶员的视线盲区。",
-  "teachers-day": "教师节的舞台上，老师们唱歌、讲故事，也为身边的同事鼓掌。",
-  "autumn-opening": "开学典礼上，七年级新生牵起一年级小朋友的手，一起走进新学期。",
-  "transition": "一年级孩子学习自己接水、找老师，七年级新生在集体生活中练习合作。",
-  "visitors": "在新塘镇退役军人服务站和镇武装部的邀请下，老兵为孩子们讲述亲身经历。",
-  "softball": "从校队到各个年级，孩子们学着接稳一个球，和队友完成一次防守。"
+  "seeing": "孩子用纸盒造城，用陶土塑形，作品走进了校园展厅。跟着这部 58 秒的美育短片，看看他们的创作。",
+  "family-meetings": "一至七年级老师记录孩子的进步，班主任会后跟进家长反映的问题。",
+  "story-math-day": "小学数学游园按学段设关，拼七巧板练空间想象，解数独练逻辑推理。",
+  "story-teachers-nov": "罗老师每天记录孩子的表现，每周向家长反馈。陈老师把错题做成互动练习。",
+  "ccnu": "华中师大教育学院到校授牌，共同探讨教师培养与美育课程衔接。",
+  "midterm-awards": "中学部本次区考位列全区第10，努力进步的孩子也登上了领奖台。",
+  "class-routines": "一年级从课前准备练到整队集合，老师逐项评比，帮孩子养成好习惯。",
+  "story-sports-day": "两天校运会有接力赛、趣味比赛，还有武术操、拳击和跆拳道展示。",
+  "transfer-spring": "2027年春季一至八年级各有少量插班学位，可在线预登记、预约到校参观。",
+  "forest-study": "森林海研学把自然课搬到户外，孩子们动手用湿沙塑形，近距离观察犀鸟的长喙。",
+  "learning-motivation": "全校教师在培训中练习课堂反馈，肯定孩子时说清进步，指出问题时给出改进方法。",
+  "story-pioneers-2026": "入队仪式由学生主持、领誓，三年级队员一对一为二年级新队员系上红领巾。",
+  "poetry-contest": "增城南片区八所小学齐聚新星，五年级学生组队比拼诗词吟诵、抢答和飞花令。",
+  "september-growth": "九年级作业全批全改，老师课间答疑，班主任每周在成长记录册上反馈。",
+  "october-teachers": "语文、数学、英语、物理等学科开展师徒结对，资深教师带新教师备课、听课、评课。",
+  "nanshan-weekend": "学校工会邀请教职工和家人同游南香山，老师们带着孩子登山、露营、野炊。",
+  "holiday-stories": "国庆作业可以交照片和视频。孩子们拍下家乡的街巷，也记录了第一次独立下厨。",
+  "memorial-day": "孩子们带着亲手制作的菊花参加公祭，在烈士纪念碑前听老兵讲述往事。",
+  "growing-up": "七年级青春期讲座分男女生两场，讲情绪调适、交往边界和遇到侵害时如何求助。",
+  "traffic-safety": "孩子们在实车旁测试驾驶员的视线盲区，回到班里讨论怎样安全出行。",
+  "teachers-day": "教师节表彰优秀班主任、师德标兵和教学先进个人，也把掌声送给后勤工作者。",
+  "autumn-opening": "七年级牵着一年级新生入场，法治副校长教孩子们如何保护自己、向谁求助。",
+  "transition": "新星为新生设计两套适应活动，一年级练习独立接水、主动求助，七年级学习自我管理与协作。",
+  "visitors": "新塘镇退役军人服务站与镇武装部邀请老兵进校园，孩子们面对面听亲历者讲历史。",
+  "softball": "新星2019年引入棒垒球，2022年推广至各年级，2023年举办第二届“校长杯”联赛。"
 };
+const briefText=p=>newsBriefs[p.id]||p.summary;
+const articleSummary=p=>p.category==='招生入学'?p.summary:briefText(p);
+const newsHighlights={
+  'story-campus-visit':'广州美术学院博士研究生',
+  'midterm-awards':'全区第10',
+  'transfer-spring':'一至八年级',
+  'september-growth':'作业全批全改'
+};
+function briefPhrases(id,text){
+  const focus=newsHighlights[id];
+  // Keep the plain-text summary available for search and metadata.
+  return (text.match(/[^，。？！]*[，。？！]|[^，。？！]+$/gu)||[]).map(part=>{
+    const safe=esc(part);
+    const phrase=focus?safe.replace(esc(focus),'<strong>$&</strong>'):safe;
+    return '<span>'+phrase+'</span>';
+  }).join('');
+}
 function newsBrief(p){
-  const text=newsBriefs[p.id]||p.summary;
-  if(!text)return '';
-  const parts=text.match(/^([^，。]{7,15}，)([^，。]{7,16}[。？])$/u);
-  const line=parts?parts.slice(1).map(part=>'<span>'+esc(part)+'</span>').join(''):esc(text);
-  return '<small class="news-brief">'+line+'</small>';
+  const text=briefText(p);
+  return text?'<small class="news-brief">'+briefPhrases(p.id,text)+'</small>':'';
 }
 const archivedIds=new Set(["learning-motivation","forest-study","memorial-day","growing-up","poetry-contest","october-teachers","class-routines","holiday-stories","nanshan-weekend","september-growth","midterm-awards","family-meetings","ccnu","transfer-spring","teachers-day","traffic-safety","autumn-opening"]);
 const archivedStory=p=>archivedIds.has(p.id);
@@ -279,6 +292,7 @@ function wxArticle(p){
     <div class="report-head">
       <div class="report-label">${esc(p.topic)}<i></i>${p.eventDate?'校园报道':p.id==='story-defense-curriculum'?'课程纪实':'往期回顾'}</div>
       <h1>${articleTitle(p.title)}</h1>
+      ${p.eventDate?'<p>'+briefPhrases(p.id,articleSummary(p))+'</p>':''}
       <div class="wx-credit"><span>${school}</span>${p.eventDate||p.originalDate?`<span>${p.eventDate?'活动时间':'原文发布'}　<time datetime="${p.eventDate||p.originalDate}">${(p.eventDate||p.originalDate).replaceAll('-','.')}</time></span>`:''}</div>
     </div>
     <div class="wx-layout">
@@ -339,7 +353,7 @@ function feature(p){
     <div class="report-head">
       <div class="report-label">${esc(topicOf(p))}<i></i><span${current?' hidden':''}>${byMonth.has(p.id)?'稿件月份':'活动日期'}　<time datetime="${storyDate(p)}">${dateText(p)}</time></span>${websitePostDate(p)!==p.date?`<span>官网发布　<time datetime="${websitePostDate(p)}">${websitePostDate(p).replaceAll('-','.')}</time></span>`:''}</div>
       <h1>${current?esc(p.title).split('｜').map(t=>'<span class="spring-title">'+t+'</span>').join('<span class="spring-divider">｜</span>'):esc(p.title)}</h1>
-      <p>${esc(p.summary)}</p>
+      <p>${briefPhrases(p.id,articleSummary(p))}</p>
     </div>
     ${current?springPanel():''}
     <div class="report-body">
@@ -1015,7 +1029,7 @@ export function renderSite(template,path,rows,site,{directory=false,information}
   const {head,foot}=layout;
   const item=path.startsWith('/post/')&&rows.find(p=>p.id===path.slice(6));
   const promote=activeIntake()&&['/','/admissions'].includes(path);
-  const description=item?item.summary:(promote?springIntake.name+'面向一至八年级，提供预登记、招生咨询与到校预约。':'')+(descriptions[page.key]||page.description);
+  const description=item?articleSummary(item):(promote?springIntake.name+'面向一至八年级，提供预登记、招生咨询与到校预约。':'')+(descriptions[page.key]||page.description);
   const url=site+path+(directory&&path!=='/'?'/':'');
   if(path==='/parents')page.title='家长指南 · 招生咨询与到校路线 · '+school;
   const image=site+(information?'/images/xinxing.webp':page.image);
@@ -1132,7 +1146,7 @@ function search(){
     const q=input.value.trim().toLowerCase();
     const pages=allPages.filter(([k,n])=>(n+(banners[k]?.[2]||'')+(keywords[k]||'')).includes(q));
     const clips=filmKeys.filter(k=>filmData[k].join(' ').includes(q));
-    const matches=posts.filter(p=>[p.title,p.summary,p.body,p.category,topicOf(p),p.id===springIntake.slug?'招生 插班 转学 预登记 转入 一至八年级':''].join('\n').toLowerCase().includes(q));
+    const matches=posts.filter(p=>[p.title,p.summary,briefText(p),p.body,p.category,topicOf(p),p.id===springIntake.slug?'招生 插班 转学 预登记 转入 一至八年级':''].join('\n').toLowerCase().includes(q));
     if(activeIntake())matches.sort((a,b)=>Number(b.id===springIntake.slug)-Number(a.id===springIntake.slug));
     out.innerHTML=!q?`<p>常用入口</p><div class="links">${['parents','admissions','primary','junior','arts','contact'].map(k=>link(k,names[k])).join('')}</div>`:
       `<p>找到 ${pages.length+matches.length+clips.length} 条结果</p>${pages.map(([k,n])=>more(k,n)).join('')}${matches.map(p=>more('post/'+p.id,esc(p.title))).join('')}${clips.map(id=>filmButton(id,filmData[id][0],'search-film')).join('')}${!pages.length&&!matches.length&&!clips.length?'<p>请换个关键词试试，例如「美育」或「招生」。</p>':''}`;
