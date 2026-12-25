@@ -219,7 +219,7 @@ function wxCollection(){
 function wxFilter(){
   const root=$('.wx-editions');
   const q=$('input',root).value.trim().toLowerCase();
-  const topic=$('[aria-pressed=true]',root).dataset.topic;
+  const topic=$('[data-topic][aria-pressed=true]',root).dataset.topic;
   let count=0;
   for(const card of $$('.wx-card',root)){
     card.hidden=!!((topic!=='全部'&&topic!==card.dataset.section)||!$('h3',card).textContent.toLowerCase().includes(q));
@@ -227,6 +227,7 @@ function wxFilter(){
   }
   $('.wx-bar small',root).textContent='共 '+count+' 篇';
   $('.wx-nothing',root).hidden=!!count;
+  directory?.reset();
 }
 function wxBody(p){
   const out=[],run=[];
@@ -917,6 +918,341 @@ function mountRecent(){
     recentObserver.observe(list);
   }
 }
+// Keep every link in the document. Enhance the existing index only when
+// scripting is available, with a native scroll area and page-sized steps.
+let directory;
+const smallScreen=()=>matchMedia('(max-width:760px)').matches;
+const motion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+function mountDirectory(){
+  directory?.stop();
+  directory=null;
+  const root=$('.editions,#collection');
+  if(!root)return;
+  const films=root.id==='collection';
+  const grid=$('.wx-grid,.cards,.cinema',root);
+  if(!grid)return;
+  const archive=grid.classList.contains('wx-grid');
+  const name=archive?'新星纪事':films?'校园影片':'校园动态';
+  const frame=document.createElement('div');
+  frame.className='catalog-frame'+(films?' film-directory':'');
+  grid.before(frame);
+  frame.innerHTML=`<div class="catalog-window" id="catalog-items" role="region" aria-label="${name}目录，可上下滚动"></div>
+    <div class="catalog-tools" hidden>
+      <button class="catalog-all" type="button" aria-controls="catalog-items" aria-expanded="false">展开全部</button>
+      <div class="catalog-pages">
+        <button type="button" aria-label="上一页${name}" aria-controls="catalog-items">${icon('top',16)}</button>
+        <output aria-label="当前显示的条目" aria-live="off"></output>
+        <button type="button" aria-label="下一页${name}" aria-controls="catalog-items">${icon('top',16)}</button>
+      </div>
+    </div>`;
+  const view=frame.firstElementChild;
+  view.append(grid);
+  const bar=frame.lastElementChild, label=$('output',bar);
+  const [all,up,down]=$$('button',bar);
+  let expanded=false, rows=[], count=0, scrollFrame=0;
+  const distance=()=>Math.max(0,view.scrollHeight-view.clientHeight);
+  function progress(){
+    scrollFrame=0;
+    if(!rows.length||bar.hidden||expanded)return;
+    const y=view.scrollTop, end=y+view.clientHeight;
+    const first=rows.find(r=>r.end>y+6)||rows[rows.length-1];
+    const last=rows.filter(r=>r.y<end-6).pop()||first;
+    const value=(first.from===last.to?first.from:first.from+'–'+last.to)+' / '+count;
+    if(label.textContent!==value)label.textContent=value;
+    up.disabled=y<1;
+    down.disabled=y>=distance()-1;
+    frame.style.setProperty('--thumb-pos',Math.max(0,Math.min(1,y/(distance()||1))));
+  }
+  function measure(){
+    if(!frame.isConnected)return;
+    const y0=grid.getBoundingClientRect().top;
+    rows=[];count=0;
+    for(const el of grid.children){
+      if(el.hidden||!el.offsetHeight)continue;
+      const rect=el.getBoundingClientRect();
+      const y=rect.top-y0, end=rect.bottom-y0, prev=rows[rows.length-1];
+      count++;
+      if(prev&&Math.abs(prev.y-y)<2){prev.to=count;prev.end=Math.max(prev.end,end)}
+      else rows.push({from:count,to:count,y,end});
+    }
+    const compact=!films||smallScreen();
+    const max=Math.round(Math.min(smallScreen()?430:690,Math.max(smallScreen()?248:345,innerHeight*(smallScreen()?0.435:0.61))));
+    const fit=rows.filter(r=>r.end<=max+12).pop();
+    const height=fit&&fit.end>max*.72?Math.ceil(fit.end):max;
+    const limited=compact&&grid.offsetHeight>height+3;
+    frame.classList.toggle('bounded',limited&&!expanded);
+    frame.classList.toggle('unfolded',limited&&expanded);
+    view.style.maxHeight=limited&&!expanded?height+'px':'';
+    view.tabIndex=limited&&!expanded?0:-1;
+    bar.hidden=!limited;
+    all.setAttribute('aria-expanded',String(expanded));
+    all.textContent=expanded?'收起目录':'展开全部';
+    frame.style.setProperty('--thumb-size',Math.max(.065,view.clientHeight/(view.scrollHeight||1)));
+    progress();
+  }
+  function reset(){
+    expanded=false;
+    view.scrollTop=0;
+    measure();
+  }
+  function turn(dir){
+    const y=view.scrollTop, h=view.clientHeight;
+    // Start the next page with the first partly visible row. Tall rows can
+    // continue on the next screen, so navigation never skips their content.
+    const bottom=y+h, limit=Math.max(50,h*.45);
+    const target=dir>0?rows.find(r=>r.end>bottom+1):rows.filter(r=>r.y<y-1).pop();
+    let top=target?(dir>0?target.y:target.end-h):dir>0?distance():0;
+    if(Math.abs(top-y)<limit||dir*(top-y)<=0)top=y+dir*(h-26);
+    view.scrollTo({top:Math.max(0,Math.min(distance(),top)),behavior:motion()});
+  }
+  up.onclick=()=>turn(-1);
+  down.onclick=()=>turn(1);
+  all.onclick=()=>{
+    expanded=!expanded;
+    measure();
+    frame.scrollIntoView({block:'start',behavior:'instant'});
+    if(!expanded)view.focus({preventScroll:true});
+  };
+  view.addEventListener('scroll',()=>{
+    if(!scrollFrame)scrollFrame=requestAnimationFrame(progress);
+  },{passive:true});
+  view.addEventListener('keydown',e=>{
+    if(e.target!==view||expanded||bar.hidden||e.ctrlKey||e.altKey||e.metaKey)return;
+    if(e.key==='PageDown'&&!down.disabled){e.preventDefault();turn(1)}
+    if(e.key==='PageUp'&&!up.disabled){e.preventDefault();turn(-1)}
+  });
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
+  observer?.observe(grid);
+  window.addEventListener('resize',measure);
+  directory={reset,stop(){
+    observer?.disconnect();
+    cancelAnimationFrame(scrollFrame);
+    window.removeEventListener('resize',measure);
+  }};
+  measure();
+  // Back from a story should reopen the same topic and reading position,
+  // even in browsers that discard their back/forward cache.
+  if(!films&&!offline){
+    const prev=history.state?.schoolIndex;
+    const query=$('.wx-bar input',root);
+    if(prev&&prev.name===name){
+      if(query)query.value=prev.query;
+      if(prev.grid)$('[data-layout="grid"]',root)?.click();
+      const topic=$$('[data-topic]',root).find(el=>el.dataset.topic===prev.topic);
+      topic?.click();
+      if(!topic&&query)wxFilter();
+      expanded=prev.expanded;
+      measure();
+      view.scrollTop=prev.y;
+      progress();
+    }
+    view.addEventListener('click',e=>{
+      if(!e.target.closest('a')||e.ctrlKey||e.metaKey||e.shiftKey)return;
+      const state={name,y:view.scrollTop,expanded,query:query?.value||'',
+        grid:!!$('[data-layout="grid"][aria-pressed=true]',root),
+        topic:$('[data-topic][aria-pressed=true]',root)?.dataset.topic};
+      try{history.replaceState({...history.state,schoolIndex:state},'')}catch{}
+    });
+  }
+}
+
+// Group complete story blocks for small screens. The server document,
+// desktop version and printed copy always contain the full article in order.
+let resetReading;
+function mountReading(){
+  resetReading?.();
+  resetReading=null;
+  const report=$('.report');
+  if(!report)return;
+  const copy=$('.wx-copy,.reading',report);
+  if(!copy)return;
+  const phone=matchMedia('(max-width:760px)');
+  const articles=$$('.wx-sheet img',copy);
+  // Reserve the proper size before lazy images load, including alternate posters.
+  for(const image of articles){
+    const source=image.closest('picture')?.querySelector('source');
+    function reserve(){
+      const choice=source&&matchMedia(source.media).matches?source:image;
+      const w=Number(choice.getAttribute('width')),h=Number(choice.getAttribute('height'));
+      if(!w||!h)return;
+      const max=image.closest('.wx-ornament')?Math.min(w,105*w/h):w;
+      image.style.setProperty('--picture-width',max+'px');
+      image.style.setProperty('--picture-ratio',w+' / '+h);
+    }
+    reserve();
+    if(source)matchMedia(source.media).addEventListener?.('change',reserve);
+  }
+  // Some archived issues are a single tall poster. They retain an original
+  // image link and their existing text transcript, with an optional full view.
+  if(articles.length===1){
+    const image=articles[0],sheet=image.closest('.wx-sheet');
+    const w=+image.getAttribute('width'),h=+image.getAttribute('height');
+    if(w&&h/w>3.6){
+      const poster=document.createElement('div');
+      poster.className='poster-reader';
+      poster.innerHTML='<button class="poster-mode" type="button" aria-expanded="false"><span>上下滑动浏览长图</span><b>展开长图</b></button><div class="poster-scroll" role="region" aria-label="文章长图" tabindex="0"></div>';
+      sheet.before(poster);
+      poster.lastElementChild.append(sheet);
+      const toggle=poster.firstElementChild;
+      toggle.onclick=()=>{
+        const expand=poster.classList.toggle('open');
+        toggle.setAttribute('aria-expanded',String(expand));
+        $('span',toggle).textContent=expand?'长图全文':'上下滑动浏览长图';
+        $('b',toggle).textContent=expand?'收起长图':'展开长图';
+        if(!expand)poster.scrollIntoView({block:'start',behavior:'instant'});
+      };
+    }
+  }
+  const blocks=[...copy.children].filter(el=>!el.matches('.end,.more,.spring-end'));
+  let top,bottom,leaves=[],page=0,continuous=false;
+  function jump(el){
+    const mast=$('.mast')?.offsetHeight||0;
+    const y=el.getBoundingClientRect().top+scrollY-mast-(el.contains(top)?0:top.offsetHeight+8);
+    window.scrollTo({top:Math.max(0,y),behavior:'instant'});
+  }
+  function show(i,full,move=true){
+    page=Math.max(0,Math.min(i,leaves.length-1));
+    continuous=full;
+    leaves.forEach((leaf,index)=>leaf.forEach(el=>el.classList.toggle('off-page',!full&&index!==page)));
+    const [prev,next,toggle]=$$('button',top);
+    prev.disabled=page===0;
+    next.disabled=page===leaves.length-1;
+    toggle.textContent=full?'分页阅读':'阅读全文';
+    toggle.setAttribute('aria-pressed',String(full));
+    top.classList.toggle('all-pages',full);
+    $('select',top).value=String(page);
+    $('output',top).textContent=(page+1)+' / '+leaves.length;
+    bottom.hidden=full||next.disabled;
+    bottom.textContent='下一页　'+(page+2)+' / '+leaves.length+' →';
+    if(move){
+      top.focus({preventScroll:true});
+      jump(copy);
+    }
+  }
+  function clear(){
+    blocks.forEach(el=>el.classList.remove('off-page'));
+    top?.remove();bottom?.remove();
+    leaves=[];
+  }
+  function arrange(){
+    clear();
+    if(!phone.matches||blocks.length<5)return;
+    const intake=report.classList.contains('spring-article');
+    const cap=Math.max(1120,Math.min(1560,innerHeight*1.6));
+    const wx=copy.classList.contains('wx-copy');
+    const sizes=blocks.map(el=>{
+      let h=el.getBoundingClientRect().height;
+      if(el.tagName==='FIGURE')h=Math.max(h,copy.clientWidth*.72);
+      return h+Math.min(40,parseFloat(getComputedStyle(el).marginTop)||0)+4;
+    });
+    if(sizes.reduce((a,b)=>a+b,0)<cap*1.72)return;
+    let leaf=[],size=0;
+    const heading='h2,h3,.wx-number';
+    blocks.forEach((el,i)=>{
+      const attach=el.matches('.wx-caption')||blocks[i-1]?.matches(heading);
+      const section=el.matches('h2,.wx-number')&&size>cap*.69;
+      const next=el.matches(heading)?Math.min(sizes[i+1]||0,470):0;
+      if(intake?leaf.length&&el.matches('h2'):!attach&&size>cap*.48&&(section||size+sizes[i]+next>cap)){
+        leaves.push(leaf);leaf=[];size=0;
+      }
+      leaf.push(el);size+=sizes[i];
+    });
+    if(!intake&&size<cap*.22&&leaves.length)leaves[leaves.length-1].push(...leaf);
+    else leaves.push(leaf);
+    if(leaves.length<2)return;
+    top=document.createElement('div');
+    top.className='reading-tools';
+    top.tabIndex=-1;
+    top.setAttribute('role','group');
+    top.setAttribute('aria-label','文章翻页');
+    const options=leaves.map((group,i)=>{
+      const title=group.find(el=>el.matches('h2,h3,p,.wx-line'))?.textContent.trim()||'';
+      return '<option value="'+i+'">第 '+(i+1)+' 页　'+esc(title.slice(0,18))+'</option>';
+    });
+    top.innerHTML=`<button type="button">${icon('prev',16)}上页</button>
+      <label><output aria-live="polite"></output>${icon('next',13)}<select aria-label="选择文章页码">${options.join('')}</select></label>
+      <button type="button">下页${icon('next',16)}</button>
+      <button type="button" class="read-mode">阅读全文</button>`;
+    bottom=document.createElement('button');
+    bottom.className='reading-next';
+    bottom.type='button';
+    if(wx){copy.before(top);copy.after(bottom)}
+    else{copy.prepend(top);blocks[blocks.length-1].after(bottom)}
+    const [prev,next,toggle]=$$('button',top);
+    prev.onclick=()=>show(page-1,false);
+    next.onclick=bottom.onclick=()=>show(page+1,false);
+    $('select',top).onchange=e=>show(Number(e.target.value),false);
+    toggle.onclick=()=>{
+      if(continuous){
+        const y=top.getBoundingClientRect().bottom+20;
+        const i=leaves.findIndex(group=>group.some(el=>el.getBoundingClientRect().bottom>=y));
+        show(i<0?leaves.length-1:i,false);
+      }else{
+        const current=leaves[page][0];
+        show(page,true,false);
+        if(page)window.scrollBy({top:current.getBoundingClientRect().top-top.getBoundingClientRect().bottom-12,behavior:'instant'});
+      }
+    };
+    show(page,continuous,false);
+  }
+  arrange();
+  phone.addEventListener?.('change',arrange);
+  resetReading=()=>phone.removeEventListener?.('change',arrange);
+}
+function mountShortcuts(){
+  const strip=$('.editions .news-topics');
+  if(strip){
+    const wrap=document.createElement('div');
+    wrap.className='topic-strip';
+    strip.before(wrap);
+    const more=document.createElement('button');
+    more.type='button';
+    more.className='topic-more';
+    more.innerHTML=icon('next',17);
+    wrap.append(strip,more);
+    function status(){
+      const end=strip.scrollWidth-strip.scrollLeft-strip.clientWidth<2;
+      more.classList.toggle('reverse',end);
+      more.setAttribute('aria-label',end?'返回首个分类':'查看更多分类');
+      more.hidden=strip.scrollWidth<=wrap.clientWidth+2;
+    }
+    more.onclick=()=>strip.scrollTo({left:more.classList.contains('reverse')?0:strip.scrollLeft+strip.clientWidth*.78,behavior:motion()});
+    strip.addEventListener('scroll',status,{passive:true});
+    status();
+    if(typeof ResizeObserver==='function')new ResizeObserver(status).observe(wrap);
+  }
+  const areas=[
+    ['.b-about~.inner',['学校简介','培养目标','学段衔接','基本信息','校外报道','校园影像']],
+    ['.b-arts~.inner',['美术课','美术馆','美育影像','作品','社区美育']],
+    ['.guide',['入学阶段','收费政策','常见问题','到校路线']]
+  ];
+  for(const [selector,labels] of areas){
+    const area=$(selector);
+    if(!area)continue;
+    const headings=$$('h2',area).filter(el=>!el.closest('.spring-panel'));
+    if(headings.length!==labels.length)continue;
+    const jumps=document.createElement('div');
+    jumps.className='section-jumps';
+    jumps.setAttribute('role','navigation');
+    jumps.setAttribute('aria-label','本页目录');
+    labels.forEach((label,i)=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.innerHTML=esc(label)+icon('next',12);
+      btn.onclick=()=>{
+        const target=headings[i];
+        target.tabIndex=-1;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({behavior:motion(),block:'start'});
+      };
+      jumps.append(btn);
+    });
+    const contact=$('.spring-panel,.guide-head',area);
+    if(contact)contact.after(jumps);
+    else area.prepend(jumps);
+  }
+}
+
 function enhanceContent(){
   mountCarousel();
   mountRecent();
@@ -930,6 +1266,9 @@ function enhanceContent(){
   $$('.news-topics,.layouts,.report .toc').forEach(el=>el.hidden=false);
   const reader=$('.reader');
   if(reader)setLetterPage(reader,0,false,true);
+  mountShortcuts();
+  mountDirectory();
+  mountReading();
   const current=$('.trail .selected');
   if(current){
     const tabs=current.parentElement;
@@ -1283,13 +1622,17 @@ document.addEventListener('click',e=>{
     const index=el.closest('.news-index');
     index.classList.toggle('as-list',el.dataset.layout==='list');
     $$('[data-layout]',index).forEach(btn=>btn.setAttribute('aria-pressed',String(btn===el)));
+    directory?.reset();
     return;
   }
   if(topic){
     const root=el.closest('.editions');
     $$('[data-topic]',root).forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
+    const strip=el.parentElement;
+    if(strip.scrollWidth>strip.clientWidth)strip.scrollLeft+=el.getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-el.offsetWidth)/2;
     if(root.classList.contains('wx-editions')){wxFilter();return}
     $$('[data-section]',root).forEach(card=>card.hidden=topic!=='全部'&&card.dataset.section!==topic);
+    directory?.reset();
   }
   if(chapter){
     const heading=document.getElementById('chapter-'+chapter);
@@ -1302,6 +1645,7 @@ document.addEventListener('click',e=>{
   if(kind){
     $$('[data-kind]').forEach(btn=>btn.setAttribute('aria-pressed',btn===el));
     $('#collection').innerHTML=filmGrid(filmKeys.filter(k=>kind==='全部影片'||filmData[k][3]===kind));
+    mountDirectory();
   }
   if(stage!=null){
     $$('[data-entry]').forEach(btn=>btn.setAttribute('aria-pressed',btn===el));
