@@ -408,7 +408,7 @@ const springForm=(label='填写预登记表')=>outside(springIntake.form,label,'
 function springStrip(){
   if(!activeIntake())return '';
   return `<aside class="spring-strip" aria-label="招生快讯"><div class="wrap spring-row">
-    ${springLink(`<span class="spring-seal">${spark}招生快讯</span><span class="spring-copy"><strong>${springIntake.name}</strong><span>${springIntake.grades}　·　${springIntake.places}</span></span><span class="spring-read">查看详情 ${icon('next',17)}</span>`,'spring-info')}
+    ${springLink(`<span class="spring-seal">${spark}<span>招生快讯</span></span><span class="spring-copy"><strong>${springIntake.name}</strong><span>${springIntake.grades} · ${springIntake.places}</span></span><span class="spring-read">查看详情 ${icon('next',17)}</span>`,'spring-info')}
     ${springForm('在线预登记')}
   </div></aside>`;
 }
@@ -670,7 +670,7 @@ function invite(){
 }
 function home(){
   slide=0;
-  return springStrip()+hero()+overview()+`<section id="recent" class="wrap block news-block">${newsBlock()}</section>`+lesson()+pathways()+
+  return hero()+springStrip()+overview()+`<section id="recent" class="wrap block news-block">${newsBlock()}</section>`+lesson()+pathways()+
     `<section class="wrap block reel"><div class="section-head">${heading('校园生活','School Life')}${more('films','新星影像馆')}</div>
     ${shelf('校园生活影片',filmGrid(['learning','beauty','space']))}
     <div class="reel-foot">${more('life','校园生活一览')}${more('gallery','美育展厅')}</div></section>`+invite();

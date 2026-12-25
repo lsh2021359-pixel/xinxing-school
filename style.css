@@ -1050,19 +1050,58 @@ figure{margin:0}
  .wx-editions .news-topics button{padding:7px 0;font-size:14px;letter-spacing:.02em}
  .wx-editions .news-topics:not([hidden]){margin-bottom:20px}
 }
-/* Current admission notice stays outside the rotating artwork. */
-.spring-strip{color:#103354;background:linear-gradient(110deg,#fbf4e5,#fff8eb 46%,#f9eed6);border-block:1px solid #e8d9b7}
+/* A permanent place for the active notice beneath the hero's paper edge. */
+.spring-strip{color:var(--blue)}
 .spring-row,.spring-info,.spring-copy,.spring-seal,.spring-read,.spring-steps,.spring-detail,.spring-highlight a{display:flex;align-items:center}
-.spring-row{min-height:53px;padding:6px 0;gap:clamp(18px,1.7vw,28px)}
-.spring-info{gap:clamp(14px,1.5vw,22px);flex:1;min-height:39px}
-.spring-seal{font-size:14px;font-weight:600;letter-spacing:.08em;gap:6px;color:#77491b;white-space:nowrap;padding-right:clamp(15px,1.7vw,30px);border-right:1px solid #bd954d88}
-.spring-seal .spark{position:static;display:block;transform:none;width:27px;height:27px;color:#ad7424}
-.spring-copy{flex:1;gap:6px clamp(14px,2vw,40px);flex-wrap:wrap;line-height:1.4}
-.spring-copy strong{font:700 clamp(17px,1.25vw,20px)/1.45 var(--serif);letter-spacing:.035em;color:#102f54}
-.spring-copy span{font-size:14px;color:#574332}
+.spring-row{gap:clamp(20px,2.5vw,38px);padding:13px 0 16px;border-bottom:1px solid #dacfb9}
+.spring-info{gap:clamp(15px,1.6vw,26px);flex:1;min-width:0;min-height:44px}
+.spring-seal{gap:7px;color:#805c26;font-size:14px;letter-spacing:.08em;white-space:nowrap;border-right:1px solid #d6c7ac;padding-right:clamp(15px,1.6vw,26px)}
+.spring-seal .spark{position:static;width:23px;height:23px;flex:none;transform:none;color:#ac7b32}
+.spring-copy{flex:1;gap:3px clamp(14px,1.65vw,32px);flex-wrap:wrap;line-height:1.5}
+.spring-copy strong{font:700 clamp(17px,1.3vw,21px)/1.45 var(--serif);color:var(--blue);letter-spacing:.025em}
+.spring-copy span{font-size:14px;color:#556476}
 .spring-read,.spring-detail{font-size:14px;gap:7px;color:#143b66;white-space:nowrap}
 .spring-form{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border-radius:3px;white-space:nowrap;background:#103d71;color:#fff;padding:9px 22px;font-size:16px;font-weight:600;letter-spacing:.045em;line-height:1.55}
 .spring-form:hover,.spring-form:focus-visible{background:#061f47}
+.spring-strip .spring-form{
+  position:relative;flex:none;gap:7px;min-height:44px;padding:0 1px;
+  background:none;color:var(--blue);font-size:15px;letter-spacing:.03em;font-weight:600
+}
+.spring-strip .spring-form:after{content:"";position:absolute;inset:auto 0 4px;height:2px;background:#b88741}
+.spring-strip .spring-form:is(:hover,:focus-visible){color:#855e23;background:none}
+.spring-strip .spring-form:is(:hover,:focus-visible):after{background:currentColor}
+@media(max-width:1080px){
+ .spring-seal span{display:none}
+ .spring-seal{padding:0;border:0}
+ .spring-row{gap:19px;padding:10px 0 13px}
+ .spring-info{gap:11px}
+}
+@media(max-width:860px){
+ .spring-copy{flex-direction:column;align-items:flex-start;gap:2px}
+}
+@media(max-width:760px){
+ .spring-row{width:calc(100% - clamp(28px,8.2vw,44px));gap:10px;padding:10px 0 13px}
+ .spring-seal .spark{width:20px;height:20px}
+ .spring-info{gap:9px}
+ .spring-copy strong,.spring-copy span{text-wrap:balance;line-height:1.35}
+ .spring-copy span{word-break:keep-all;overflow-wrap:anywhere}
+ @supports (container-type:inline-size){
+  .spring-info{gap:0}
+  .spring-seal{container-type:inline-size;flex:0 1 29px;min-width:0;overflow:hidden}
+  .spring-copy{min-width:0;max-width:100%;flex:none}
+  @container (max-width:25px){.spring-seal .spark{display:none}}
+ }
+ .spring-read{display:none}
+ .spring-copy strong{font-size:clamp(15px,4.15vw,18px);letter-spacing:0}
+ .spring-copy span{font-size:clamp(12px,3.25vw,14px)}
+ .spring-strip .spring-form{gap:5px;font-size:14px;letter-spacing:0}
+ .spring-strip .spring-form svg{width:15px;height:15px}
+}
+@media(max-width:359px){
+ .spring-seal{display:none}
+ .spring-row{gap:6px;padding-block:7px}
+ .spring-strip .spring-form{font-size:13px}
+}
 .spring-info:hover strong,.spring-detail:hover,.spring-highlight a:hover b{text-decoration:underline;text-underline-offset:5px}
 .spring-highlight{margin:0 0 22px;border-block:1px solid #decba5;background:#fbf3dd}
 .spring-highlight a{padding:12px clamp(14px,1.5vw,23px);gap:20px;color:#173a64}
@@ -1094,11 +1133,8 @@ figure{margin:0}
 .b-admissions+.trail{min-height:62px}
 .b-admissions~.inner{padding-top:30px}
 @media(max-width:1100px){
- .spring-seal{display:none}
- .spring-copy{display:grid;gap:2px}
  .spring-form{padding:9px 16px}
  .spring-detail{font-size:15px}
- .spring-row{min-height:60px}
 }
 @media(max-width:820px){
  .spring-panel{grid-template-columns:1fr;gap:19px}
@@ -1108,16 +1144,7 @@ figure{margin:0}
  .spring-highlight em{display:none}
 }
 @media(max-width:700px){
- .spring-row{width:91%;gap:9px;justify-content:space-between;min-height:64px;padding-block:8px}
- .spring-info{gap:3px;flex:1 1 auto}
- .spring-read{font-size:0;gap:0}
- .spring-read svg{width:17px}
- .spring-copy{display:flex;flex-direction:column;align-items:start;flex:0 1 auto;gap:4px}
- .spring-copy strong{font-size:clamp(15px,4.1vw,18px);letter-spacing:0}
- .spring-copy span{font-size:clamp(12px,3.25vw,15px);letter-spacing:0;line-height:1.5}
  .spring-form{font-size:15px;letter-spacing:.01em;padding:9px 14px;gap:7px}
- .spring-strip .spring-form{font-size:14px;padding:9px 12px;gap:5px;min-height:44px}
- .spring-strip .spring-form svg{width:14px}
  .spring-highlight{margin-bottom:20px}
  .spring-highlight span{font-size:13px}
  .spring-highlight b{font-size:16px}
@@ -1137,11 +1164,6 @@ figure{margin:0}
  .b-admissions~.inner{padding-top:18px}
 }
 @media(max-width:375px){
- .spring-row{width:93%;gap:4px}
- .spring-copy strong{font-size:16px}
- .spring-copy span{font-size:12px}
- .spring-read svg{width:13px}
- .spring-strip .spring-form{font-size:13px;gap:3px;padding:8px}
  .spring-panel{padding:16px 12px}
  .spring-steps{gap:7px 12px}
  .spring-panel .spring-form{padding-inline:10px}
@@ -1322,13 +1344,9 @@ nav>a:not(:last-child):after,.subnav>a:after{bottom:calc(50% - 1.32em);height:1.
 .pager button{width:clamp(26px,2.1vw,36px)}
 .pager [aria-pressed=true]:before{height:3px}
 .paper-edge{height:clamp(18px,1.55vw,28px)}
-.spring-strip .spring-form{font-size:14px;line-height:1.4;letter-spacing:.02em;border-radius:2px}
-.spring-seal .spark{width:21px;height:21px}
 @media(min-width:761px){
  .mast-inner .head-tools{gap:16px}
  .head-tools button+button{padding-left:16px}
- .spring-strip .spring-form{padding:7px 16px;min-height:36px;font-weight:500}
- .spring-strip .spring-form svg{width:15px}
  .hero .painting.star img{object-position:55% 29%}
  .hero .painting.studio img{object-position:53% 42%}
  .hero .painting.ball img{object-position:55% 45%}
@@ -1461,7 +1479,6 @@ footer b{font-size:15px}
  .hero .pager{font-size:13px}
  .hero-foot .arrows{gap:7px}
  .hero .pager .current{font-size:18px}
- .spring-strip .spring-form{font-size:13px;font-weight:500;min-height:41px}
  .hero .hero-actions{margin-top:16px}
  .hero .painting:not(.xinxing) img{height:63%}
  .hero .painting.ball img{height:61%}
@@ -1521,7 +1538,6 @@ footer b{font-size:15px}
 @media(max-width:360px){
  .mast-inner .brand{font-size:14px}
  .news-tools .layouts button{padding-inline:9px;gap:5px}
- .spring-strip .spring-copy strong{font-size:15px}
  .hero-foot .arrows{gap:3px}
  .hero .pager{gap:8px}
  .lesson-tabs button{font-size:13px}
