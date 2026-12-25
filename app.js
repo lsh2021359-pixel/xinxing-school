@@ -218,9 +218,14 @@ function wxBody(p){
   }
   return out.join('');
 }
-// Keep two short Chinese clauses together on narrow displays.
+// Keep the original wording in one accessible heading, including its separator.
 function articleTitle(value){
-  const clauses=value.match(/^([^，：]{3,11}[，：])([^，：]{4,12})$/u);
+  const pair=value.split('｜');
+  if(pair.length===2&&pair.every(Boolean)){
+    return esc(pair[0])+'<span class="title-separator">｜</span><span class="title-sub">'+articleTitle(pair[1])+'</span>';
+  }
+  const clauses=value.match(/^([^，：]{3,11}[，：])([^，：]{4,12})$/u)
+    || value.match(/^(.{3,9}(?:学院|学校))((?:实习|召开).{3,10})$/u);
   if(!clauses)return esc(value);
   return clauses.slice(1).map(s=>'<span class="title-unit">'+esc(s)+'</span>').join('');
 }
@@ -482,16 +487,6 @@ function list(items){
 function cards(items){
   return items.length?`<div class="cards">${items.map(tile).join('')}</div>`:list([]);
 }
-const recentTitles={
-  'story-campus-visit':'郭珈霖走进新星学校，看望儿时的园长',
-  'family-meetings':'七场家长会，带回一份孩子的进步清单',
-  'story-math-day':'小学部数学游园，孩子们在操场闯关',
-  'story-teachers-nov':'11月教师会聚焦班级管理与课堂实践',
-  'ccnu':'华中师范大学教育学院实习实践基地落户新星',
-  'midterm-awards':'中学部举行期中表彰大会',
-  'class-routines':'一年级开展常规训练评比',
-  'story-sports-day':'两天的校运会，赛道内外的精彩瞬间'
-};
 function recentNews(){
   const items=schoolNews();
   const lead=items.find(p=>p.id==='seeing');
@@ -501,7 +496,7 @@ function recentNews(){
     <div class="recent-label">${spark}美育专栏 <i></i> <time datetime="${lead.date}">${dateText(lead)} 发布</time></div>
     <h3>${esc(lead.title)}</h3>`,'recent-feature'):'';
   const feed=`<ol class="recent-list" aria-label="近期校园动态">${recent.map(p=>`<li>${link('post/'+p.id,
-    `<time datetime="${storyDate(p)}">${dateText(p)}</time><span class="recent-title">${articleTitle(recentTitles[p.id]||p.title)}</span>${icon('next',17)}`)}</li>`).join('')}</ol>`;
+    `<time datetime="${storyDate(p)}">${dateText(p)}</time><span class="recent-title">${articleTitle(p.title)}</span>${icon('next',17)}`)}</li>`).join('')}</ol>`;
   return `<div class="recent-columns">${feature}${feed}</div>`;
 }
 function newsBlock(category='校园新闻'){

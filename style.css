@@ -1467,6 +1467,10 @@ footer b{font-size:15px}
  .story>h1,.letter h2{font-size:clamp(21px,5.7vw,26px)}
  .report-head h1 .title-unit,.recent-title .title-unit{display:inline-block;max-width:100%}
  .report-head h1:has(.title-unit),.recent-title:has(.title-unit){text-wrap:wrap}
+ .title-separator{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .title-sub{display:block;font-size:.91em;line-height:1.65;text-wrap:balance}
+ .recent-title .title-sub{font-size:14px;color:#435975}
+ .report-head h1 .title-sub{margin-top:.24em;font-size:.8em;font-weight:500}
  .report .trail{min-height:46px}
  .spring-article .report-head h1{line-height:1.53}
  .wx-intro small{line-height:1.55}
