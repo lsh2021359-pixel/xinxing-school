@@ -48,6 +48,15 @@ const pic = (file, alt='', eager=false) => `<img src="${esc(asset(file.replace(/
 const img = (id, alt='', eager=false) => pic('images/'+id+'.webp',alt,eager);
 const brand = link('home',`<span class="mark"><img src="${asset('images/school-logo.png')}" alt=""></span><span class="name">${school}<small>GUANGZHOU ZENGCHENG XINXING SCHOOL</small></span>`,'brand');
 
+// Keep the school name and its English line on one scale across mobile font settings.
+// The existing square school icon already frames the emblem and renders as one image.
+const mastBrand=offline?brand:link('home',`
+  <img class="mast-logo" src="icon.svg" alt="" width="44" height="44" fetchpriority="high">
+  <svg class="mast-name" viewBox="-4 -10 328 80" width="328" height="80" role="img" aria-label="${school}" fill="currentColor">
+    <text x="2" y="28" font-size="30" font-weight="760" textLength="316" lengthAdjust="spacingAndGlyphs">${school}</text>
+    <text x="3" y="56" font-size="11.6" font-family="Arial,sans-serif" font-weight="600" letter-spacing="1.35" textLength="314" lengthAdjust="spacingAndGlyphs">GUANGZHOU ZENGCHENG XINXING SCHOOL</text>
+  </svg>`,'brand mast-brand');
+
 const filmData = {
   promo: ['新星学校宣传片','02:52','school','学校概况','从校园走进课堂，再到运动场。影片中的办学数据为拍摄时记录。'],
   aerial: ['俯瞰新星','01:59','xinxing','学校概况','从四望岗上空俯瞰校园，沿树荫走进教室和书屋。'],
@@ -378,7 +387,7 @@ function contactLinks(){
   return `<div class="school-calls"><a href="tel:02082771593">${icon('phone',18)}<span>招生办</span> ${phone}</a><a href="tel:${mobile}">${icon('phone',18)}<span>${teacher}</span> ${mobile}</a></div>`;
 }
 function frame(){
-  const head=`<div class="mast-inner">${brand}<nav aria-label="主导航">${nav.map(navItem).join('')}</nav><div class="head-tools">${link("admissions","招生入学","mobile-enrol")}<button aria-label="站内搜索" data-action="search">${icon('search',23)}</button><button aria-label="全部栏目" data-action="menu">${icon('menu',24)}</button></div></div>`;
+  const head=`<div class="mast-inner">${mastBrand}<nav aria-label="主导航">${nav.map(navItem).join('')}</nav><div class="head-tools">${link("admissions","招生入学","mobile-enrol")}<button aria-label="站内搜索" data-action="search">${icon('search',23)}</button><button aria-label="全部栏目" data-action="menu">${icon('menu',24)}</button></div></div>`;
   const foot=`<div class="wrap"><div class="foot-top"><div>${brand}<p>让爱与尊重，伴随孩子成长</p></div>
     <div class="quick"><b>快速访问</b>${[extra[4],extra[5],extra[8],extra[14],nav[7],['parents','家长指南']].map(([k,n])=>link(k,n)).join('')}</div>
     <div class="touch"><b>联系我们</b>${contactLinks()}<a href="${map}" target="_blank" rel="noopener">${icon('pin',18)}${address}</a></div></div>

@@ -1255,6 +1255,33 @@ figure{margin:0}
 html{scroll-padding-top:84px}
 .mast{box-shadow:0 1px 0 #122c4b15}
 .mast-inner .brand{letter-spacing:0}
+/* Keep the admissions link intact even if the WebView increases text size.
+   Only the bilingual name scales into the space left by the controls. */
+.mast-inner{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.mast-inner .mast-brand{flex:0 1 auto;min-width:0}
+.mast-logo{width:2.12em;height:2.12em;flex:none}
+.mast-name{width:10.35em;min-width:0;height:auto;flex:0 1 auto;font-family:var(--serif)}
+.mast-inner .head-tools,.head-tools button,.mobile-enrol{flex:none}
+.mobile-enrol{white-space:nowrap;word-break:keep-all;overflow-wrap:normal;line-height:1.45}
+@media(max-width:1050px){
+ .mast-inner{gap:10px;height:auto;min-height:74px}
+ .mobile-enrol{display:inline-flex;align-items:center;justify-content:center;min-height:36px}
+}
+@media(max-width:760px){
+ .mast-inner{min-height:60px;gap:8px}
+ .mast-inner .mast-logo{width:clamp(28px,8.9vw,42px);height:clamp(28px,8.9vw,42px)}
+ .mast-name{width:clamp(144px,42.8vw,210px)}
+ .head-tools{gap:3px}
+ .head-tools button,.head-tools button+button{width:34px;height:44px;padding:0}
+ .head-tools button+button:before{display:none}
+ .mobile-enrol{font-size:clamp(12px,3.38vw,14px);padding:5px 8px;min-height:34px;margin-right:2px}
+}
+@media(max-width:360px){
+ .mast-inner{gap:6px}
+ .head-tools{gap:1px}
+ .head-tools button,.head-tools button+button{width:30px}
+ .mobile-enrol{padding-inline:6px}
+}
 .head-tools svg{width:20px}
 .head-tools button+button:before{height:16px}
 nav>a:last-child{border-radius:2px;padding:.58em 1.23em}
