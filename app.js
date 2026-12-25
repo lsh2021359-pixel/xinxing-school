@@ -608,6 +608,123 @@ export const tuition={
   text:'增城区发展和改革局对广州市增城区新星学校的批复自 2025 年秋季起实施。按每生每学期计算，小学学费 11,500 元，初中学费 14,000 元，住宿费 3,000 元。学费按“新生新办法，老生老办法”执行，具体以入学年度及年级的收费公示为准。'
 };
 export const educationPlan={url:scheme,table:'https://www.zc.gov.cn/attachment/8/8015/8015302/10790404.pdf#page=35'};
+// Both public pages and the offline preview use the same answers. Only
+// reference a school article while that article is actually published.
+const policyPdf=educationPlan.table.split('#')[0];
+const familyTopics=['升学教学','报名转学','在校生活','收费交通'];
+const familyAnswers=[
+  [0,'direct','一至四年级入读，能直升本校初中吗？',
+    '小学一至四年级入读，并在新星学校连续读完四至六年级的孩子，可以自愿申请直升。按增城区 2026 年招生方案，连续就读情况以广州市学籍信息为准。通过审核的申请人数不超过本校初中招生计划，学校直接录取。超过计划时，由区教育部门组织电脑派位（摇号）。具体以毕业当年政策为准。',
+    [[policyPdf+'#page=10','直升条件'],[policyPdf+'#page=24','审核与录取办法']]],
+  [0,'transfer','五、六年级转入，能读本校初中吗？',
+    '可以参加对外招生。按增城区 2026 年招生方案，五、六年级才转入的学生不符合校内直升条件。校内招生结束后，如有剩余学位，符合条件的学生可在市招生报名系统填报志愿。报名人数不超过对外招生计划时直接录取，超过时才需要摇号。',
+    [[policyPdf+'#page=25','民办初中对外招生办法'],[district,'区教育局最新通知']]],
+  [0,'quality','新星学校初中部的教学质量怎样？',
+    '新星学校创办于 2006 年，至 2026 年已有 20 年办学经验。学校在招生资料中将办学水平定位于增城区第一梯队。据学校 2026 年 11 月发布的期中表彰报道，初中部在该次区考中位列全区第 10。日常教学中，老师会跟进错题订正，也会记录孩子在学习习惯和课堂表现上的进步。',
+    [['post/midterm-awards','查看本次区考报道'],['junior','走进初中部']]],
+  [0,'value','在新星读初中，性价比怎么样？',
+    '按现行批复，初中学费为每生每学期 14,000 元。家长可以从课堂、晚辅和课外活动三方面了解孩子在校能获得的支持。数学课上，老师指导孩子分析错因、整理思路，再用同类题检验是否掌握。晚辅时有老师进班答疑，孩子还可以参加美术创作、棒垒球训练等活动。',
+    [['study','了解课堂和晚辅'],['programs','查看特色课程'],[tuition.url,'查看收费批复']]],
+  [1,'apply','小学一年级、初中七年级怎样报名？',
+    '请先核对入学当年的招生条件和时间。参加民办学校对外招生的家庭，请按通知登录广州市义务教育学校招生报名系统，填写报名信息，填报志愿时认准“广州市增城区新星学校”。录取后请按时确认并注册。本校申请直升的家庭，请先向班主任了解资格审核和确认手续。',
+    [[district,'区教育局通知'],[educationPlan.url,'2026 年招生方案']]],
+  [1,'places','怎样申请插班？预登记能留学位吗？',
+    '预登记用于学校联系家长，不保留学位，也不代表已经录取。请先联系招生办，说明孩子当前的年级、拟转入的学期和住宿需求。确认该年级有学位后，再按通知准备材料、办理手续。',
+    [['post/transfer-spring','春季插班详情'],['contact','联系招生办']]],
+  [1,'residence','孩子没有广州户籍，可以报名吗？',
+    '可以按条件申请。按增城区 2026 年招生方案，非广州户籍学生可依据本人或父母一方（或其他法定监护人）的广东省居住证等有效证件地址，或孩子的小学毕业学籍，确定所属区。具体可报读的学校和学位，以当年招生计划及报名系统显示为准。',
+    [[policyPdf+'#page=7','民办学校招生范围'],[district,'区教育局通知']]],
+  [2,'primary','小学低年级怎样培养学习习惯？',
+    '老师从听清要求、认真书写、坚持阅读和清楚表达入手。比如在数学课上，孩子先动手摆一摆、画一画，再把解题方法讲给同学听。家长在家也可以请孩子讲一道当天学过的题，听听他是怎样想的。',
+    [['primary','小学部课程'],['post/story-math-day','走进数学游园']]],
+  [2,'transition','上初一科目增多，跟不上怎么办？',
+    '老师会带孩子学习课前预习，用“新星笔记”和思维导图梳理各科知识，再根据错题安排复习。课堂上没听懂的地方，可以在晚辅时向老师提问。班主任也会通过谈心了解孩子的学习压力、同伴交往和作息适应情况。',
+    [['junior','了解小初衔接'],['teachers','师资与教研']]],
+  [2,'progress','家长怎样了解孩子在校的进步？',
+    '家长可以和班主任一起看孩子的课堂表现、作业样本和错题订正。以 2026 年 12 月一至七年级家长会为例，老师为孩子整理了进步清单，会后继续跟进家长提出的问题。九年级还通过成长记录册，让家长了解孩子每周的学习情况。',
+    [['post/family-meetings','一份进步清单'],['post/september-growth','九年级成长记录']]],
+  [2,'activities','除了文化课，孩子有哪些兴趣选择？',
+    '学校开设四十余门选修课，特色项目包括美育、棒垒球和国防教育。孩子可以在 90 分钟的美术课上完成作品，在“星无界”社区美育坊体验剪纸，也可以在球场上练习传接球、参加班级联赛。各年级可选项目以当学期安排为准。',
+    [['arts','新星美育'],['baseball','棒垒球'],['life','校园生活']]],
+  [3,'fees','学费和住宿费多少？学费含哪些项目？',
+    '按 2025 年秋季起执行的收费批复，每生每学期小学学费 11,500 元，初中学费 14,000 元，住宿费 3,000 元。学费已含课本费、作业本费和学生体检费等。学费按“新生新办法，老生老办法”执行，具体以入学年度及年级的收费公示为准。',
+    [[tuition.url,'区发改局收费批复']]],
+  [3,'boarding','住宿、校车和用餐怎样安排？',
+    '请向招生办说明孩子的年级和居住片区，分别确认可申请的宿位、校车线路、接送时间和用餐方式。伙食费、校车费等服务性收费遵循自愿原则，据实结算。建议在报名之前一并核对当学期的服务安排和费用。',
+    [['contact','联系学校'],[tuition.url,'收费项目说明']]],
+  [3,'visit','怎样预约参观校园？学校在哪里？',
+    '学校位于'+address+'，紧邻四望岗公园。请提前致电招生办 '+phone+' 或联系'+teacher+' '+mobile+'，告知拟入读年级、来访人数和方便到校的时间。确认参观日期及入校安排后再出发。',
+    [['campus','预览校园环境'],['contact','到校路线']]]
+];
+
+export function answersFor(rows){
+  return familyAnswers.map(([group,id,q,a,refs])=>({
+    group,id,q,a,refs:refs.filter(([url])=>!url.startsWith('post/')||
+      (rows.some(p=>p.id===url.slice(5))&&(url!=='post/transfer-spring'||springIntake.enabled)))
+  }));
+}
+
+/* The same no-script controls work in the full site and the small family page. */
+export const familyStyles=`
+.family-faq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;align-items:start;margin:12px 0 8px;padding:0;min-width:0;border:0}
+.family-faq>input,.family-faq>legend{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0;overflow:hidden;pointer-events:none}
+.family-faq>label{color:#495e76;text-align:center;padding:10px 0 9px;cursor:pointer;border-bottom:2px solid #e3e5e4;font-size:16px;line-height:1.55}
+.family-faq input:checked+label{color:var(--blue);font-weight:650;border-color:#ad7b35}
+.family-faq input:focus-visible+label,.family-faq summary:focus-visible{outline:2px solid #ac7b32;outline-offset:-2px}
+.family-faq .family-group{display:none;grid-column:1/-1}
+${familyTopics.map((_,i)=>'#topic-'+i+':checked~#answers-'+i).join(',')}{display:block}
+.family-faq details{margin:0;padding:0;border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.family-faq summary{list-style:none;text-wrap:balance;display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.6;font-size:17px;font-weight:600;color:var(--ink);padding:16px 4px 16px 0;cursor:pointer}
+.family-faq summary::-webkit-details-marker{display:none}
+.family-faq summary svg{flex:none;color:#8b672e}
+.family-faq details[open]>summary{color:var(--blue);padding-bottom:7px}
+.family-faq details[open]>summary svg{transform:rotate(45deg)}
+.family-faq details[open] a svg{transform:none}
+.family-faq details p,.guide .family-faq details p{margin:0;text-indent:2em;font-size:16px;line-height:1.9;color:#374f67;text-align:justify;letter-spacing:0}
+.faq-more{display:flex;gap:1px 20px;flex-wrap:wrap;padding:6px 0 12px}
+.faq-more a{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:14px;color:var(--blue);font-weight:550}
+.faq-more svg{color:#956a2e;flex:none}
+.faq-more a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){
+ .family-faq>label{font-size:clamp(13px,3.6vw,15px);padding:11px 0}
+ .family-faq summary{font-size:15px;padding-block:13px}
+ .family-faq details p,.guide .family-faq details p{font-size:15px;line-height:1.82}
+ .faq-more{gap:0 14px;padding:5px 0 9px}
+ .faq-more a{font-size:13px;gap:4px}
+}
+@media print{
+ .family-faq .family-group{display:block}
+ .family-faq>label,.family-faq>input,.family-faq summary svg{display:none}
+ .family-faq details::details-content{content-visibility:visible}
+}`;
+
+function familyRefs(refs){
+  const parts=refs.map(([key,text])=>key.startsWith('https://')?
+    outside(key,text,'faq-link'):link(key,esc(text)+icon('next',15),'faq-link'));
+  return '<div class="faq-more">'+parts.join('')+'</div>';
+}
+export function familyPanel(answers){
+  const labels=familyTopics.map((topic,i)=>
+    `<input type="radio" name="question-topic" id="topic-${i}" aria-controls="answers-${i}" ${!i?'checked':''}><label for="topic-${i}">${topic}</label>`);
+  const groups=familyTopics.map((topic,i)=>{
+    const entries=answers.filter(row=>row.group===i).map(({id,q,a,refs},j)=>
+      `<details id="faq-${id}" name="question-${i}" ${!j?'open':''}><summary>${esc(q)}${icon('plus',17)}</summary><p>${esc(a)}</p>${familyRefs(refs)}</details>`);
+    return `<div id="answers-${i}" class="family-group" role="group" aria-label="${topic}">${entries.join('')}</div>`;
+  });
+  return `<fieldset class="family-faq"><legend>按主题查看家长问答</legend>${labels.join('')}${groups.join('')}</fieldset>`;
+}
+function openFamilyAnswer(){
+  const id=location.hash.slice(1);
+  if(!/^faq-[a-z]+$/.test(id))return;
+  const answer=document.getElementById(id);
+  if(!answer?.closest('.family-faq'))return;
+  const input=$('[aria-controls="'+answer.parentElement.id+'"]');
+  if(!input)return;
+  input.checked=true;
+  answer.open=true;
+  requestAnimationFrame(()=>answer.scrollIntoView({block:'start',behavior:'instant'}));
+}
+
 export const schoolSummary=school+'位于广州市增城区新塘镇，是新星教育集团旗下的九年一贯制民办学校，设小学部（一至六年级）和初中部（七至九年级）。';
 const coreFacts=[
   ['办学性质与学段',schoolSummary,'primary','小学部','junior','初中部'],
@@ -1269,6 +1386,7 @@ function enhanceContent(){
   mountShortcuts();
   mountDirectory();
   mountReading();
+  if(!offline)openFamilyAnswer();
   const current=$('.trail .selected');
   if(current){
     const tabs=current.parentElement;
@@ -1374,7 +1492,7 @@ function content(key){
       <h2 id="fees">招生政策与收费资料</h2><p>${tuition.text}</p><div class="links">${outside(tuition.url,'增城区发展和改革局收费批复')}</div><p>请按入学年份核对政策。以下历史计划不代表当前剩余学位。本站不收集学生个人信息，报名请使用教育部门公布的渠道。</p>
       <div class="links">${outside(district,'增城区教育局最新通知')}${policyLink}</div>
       ${list(posts.filter(p=>(p.category==='招生入学'&&p.id!==springIntake.slug)||p.id==='fee'))}
-      <h2>常见问题</h2>${[['小学毕业可以直接升入本校初中部吗？','校内直升涉及资格审核和办理程序，具体条件与时间请以入学当年招生政策和学校通知为准。'],['如何查询学费和住宿费？','在上方“招生政策与收费资料”中查看公开批复。实际收费项目及标准请以相应年级、入学年度的校方公示为准。'],['想了解老师如何跟进孩子的学习？','老师通过课堂练习了解孩子还有哪些疑问，晚辅时轮流进班答疑。进入初中后，老师还会指导学生使用“新星笔记”、思维导图和错题整理等方法自主复习。'],['校园开放日怎么预约？','请拨打招生办电话 '+phone+' 或联系'+teacher+' '+mobile+'，说明拟入学年级和来访人数，确认可参观的日期和入校安排。']].map(([q,a])=>`<details><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}
+      <h2 id="faq">常见问题</h2>${familyPanel(answersFor(posts))}
       <h2>到校路线</h2><p>${address}</p><div class="links">${outside(map,'打开高德地图')}${more('parents','家长指南')}${more('films','先看校园影像')}</div></section>`;
   case 'contact':
     return split('xinxing','广州市增城区新星学校',`<div class="contact"><p>招生咨询</p>${contactLinks()}<p>校园地址</p><b>${address}</b><p>到校前请先致电确认来访安排。</p><div class="links">${outside(map,'打开高德地图')}${more('admissions','招生入学')}</div></div>`);
@@ -1384,7 +1502,7 @@ const entryLabels=['小学一年级','初中七年级','转学咨询'];
 function entry(i){
   const [label,rows,dest]=[
    ['小学部',['核对入学年龄、居住地及当年民办小学报名条件，按教育部门清单准备材料。','按当年方案，在广州市义务教育学校招生报名系统选择民办小学，核对学校全称并填报志愿。','按时查询结果、确认录取，按学校通知办理注册。'],'primary'],
-   ['初中部',['小学毕业生家庭先核对升学资格。本校学生请向班主任确认校内直升办理安排。','按当年政策选择适用的升学途径。需填报民办初中志愿的家庭，请按时登录市招生报名系统办理。','查看录取结果并按要求确认、注册，留意七年级入学衔接通知。'],'junior'],
+   ['初中部',['本校学生申请直升，请先向班主任核对四至六年级的连续就读记录和毕业当年的办理条件。','按当年政策选择适用的升学途径。需填报民办初中志愿的家庭，请按时登录市招生报名系统办理。','查看录取结果并按要求确认、注册，留意七年级入学衔接通知。'],'junior'],
    ['学校',[activeIntake()?'2027 年春季招收一至八年级插班生。可先填写预登记表，也可致电招生办了解拟转入年级的学位情况。':'请先致电招生办确认拟转入年级的学位情况。','向招生老师了解审核条件、所需材料和办理时间，也可预约到校参观。','按学校与教育部门的通知办理相关手续，咨询不代表录取。'],'about']
   ][i];
   return `<ol>${rows.map(r=>`<li>${r}</li>`).join('')}</ol>${i===2&&activeIntake()?springLink('阅读春季插班招生详情'+icon('next',16),'more'):more(dest,'了解'+label)}`;
@@ -1443,8 +1561,8 @@ const descriptions={
   life:'了解广州市增城区新星学校学生的阅读、运动、学习与在校生活，查看校刊、校园活动及影片。',
   junior:'新星学校初中部设七至九年级，介绍小升初适应、新星笔记、思维导图、错题整理以及家校沟通。',
   primary:'新星学校小学部设一至六年级，介绍入学适应、阅读表达、课堂学习与校园活动。',
-  admissions:'广州市增城区新星学校小学一年级、初中七年级及转学咨询，提供招生政策、收费资料和来访指引。招生办 '+phone+'，'+teacher+' '+mobile+'。',
-  parents:'广州市增城区新星学校家长指南，了解新塘校址、小学与初中入学、转学咨询、教学特色和收费文件。招生办 '+phone+'，'+teacher+' '+mobile+'。',
+  admissions:'广州市增城区新星学校小学一年级、初中七年级及转学咨询，解答小升初直升条件、电脑派位、初中教学质量及学费等常见问题。招生办 '+phone+'，'+teacher+' '+mobile+'。',
+  parents:'广州市增城区新星学校家长指南，了解新塘校址、入学报名、转学插班、小升初直升、教学特色和收费标准。招生办 '+phone+'，'+teacher+' '+mobile+'。',
   contact:'广州市增城区新星学校招生办 '+phone+'，'+teacher+' '+mobile+'，学校地址为'+address+'。到校前请先致电确认。'
 };
 const scriptData=value=>JSON.stringify(value).replaceAll('<','\\u003c');
@@ -1453,6 +1571,7 @@ export function renderSite(template,path,rows,site,{directory=false,information}
   const page=pageFor(path.slice(1));
   const layout=information?information(path.slice(1),{brand,school,address,phone,mobile,teacher,contactLinks,icon,link,more,outside,eyebrow,details,intro,brush,split,row,points,facts,entry,entryLabels,district,map,heading}):frame();
   const {head,foot}=layout;
+  const questions=path==='/admissions'?answersFor(rows):layout.questions;
   const item=path.startsWith('/post/')&&rows.find(p=>p.id===path.slice(6));
   const promote=activeIntake()&&['/','/admissions'].includes(path);
   const description=item?articleSummary(item):(promote?springIntake.name+'面向一至八年级，提供预登记、招生咨询与到校预约。':'')+(descriptions[page.key]||page.description);
@@ -1463,7 +1582,7 @@ export function renderSite(template,path,rows,site,{directory=false,information}
   const website={'@id':site+'/#website'};
   const sources=item?.wx?[item.wx]:item?[...new Set(item.body.split('\n').map(line=>line.trim()).filter(line=>/^https:\/\/[^\s]+$/.test(line)))]:[];
   if(path==='/admissions'||path==='/parents')sources.push(tuition.url);
-  if(path==='/admissions')sources.push(educationPlan.url);
+  if(questions)sources.push(educationPlan.url,policyPdf+'#page=10',policyPdf+'#page=25');
   if(path==='/about')sources.push(...references.map(r=>r.url));
   const structured={'@context':'https://schema.org','@graph':[
     {...org,'@type':'School',name:school,legalName:school,alternateName:['增城区新星学校','新星学校'],url:site+'/',foundingDate:'2006-09',
@@ -1482,7 +1601,7 @@ export function renderSite(template,path,rows,site,{directory=false,information}
       ...(sources.length?{citation:sources}:{}),
       ...(path==='/about'||path==='/'?{mainEntity:org}:{}),
       ...(promote?{significantLink:site+'/post/'+springIntake.slug+(directory?'/':'')}:{}),
-      ...(layout.questions?{mainEntity:layout.questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}:{}),
+      ...(questions?{mainEntity:questions.map(({q:name,a:text})=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}:{}),
       ...(item?{headline:item.title,datePublished:websitePostDate(item),articleSection:topicOf(item),author:org,mainEntityOfPage:url}:{} )}
   ]};
   const searchTitle=isChronicle(item)?'新星纪事 · '+item.title+' · '+school:item?.id==='ccnu'?'华中师范大学教育学院实习实践基地落户'+school:
@@ -1497,6 +1616,7 @@ export function renderSite(template,path,rows,site,{directory=false,information}
       const {body,...summary}=p;
       return summary;
     }):rows.map(({blocks,...row})=>row))};
+  if(questions)template=template.replace('</head>','<style>'+familyStyles+'</style></head>');
   return template.replace('href="#main"','href="'+esc(new URL(url).pathname)+'#main"')
     .replace(/\{\{(\w+)\}\}/g,(_,key)=>fields[key]??'');
 }
@@ -1565,17 +1685,24 @@ function search(){
     home:'黑板上的《春》',about:'六个一 培养目标 学校简介',chair:'肖珊 岁月向前，孩子向上 2027年新年家书',study:'课堂教学 学习方法 晚辅 课后答疑 家校沟通',
     junior:'新星笔记 思维导图 错题整理 打点式资料 家长沙龙 小升初 小初衔接 住宿',
     teachers:'卢映晖 校长 教师 晚辅 家长会 进步清单',contact:address+phone+teacher+mobile+'电话地址',
-    parents:'入学 插班 学费 交通 到校 导航 咨询 热线 电话 地址 转学',admissions:'报名 学费 咨询 招生简章 2027年春季插班生 转学',arts:'美的发生短片'
+    parents:'入学 插班 学费 交通 到校 导航 咨询 热线 电话 地址 转学',admissions:'报名 学费 咨询 招生简章 2027年春季插班生 转学 直升 摇号 教学质量 收费 性价比 常见问题',arts:'美的发生短片'
   };
   input.focus();
   function refresh(){
     const q=input.value.trim().toLowerCase();
+    const aliases={
+      direct:'小升初 一年级 二年级 三年级 四年级 1-4年级',
+      transfer:'小升初 五年级 六年级 5年级 6年级 社会招生',
+      quality:'中学部 排名 教学成绩 全区第10',residence:'户口 外地户籍 非穗籍',boarding:'宿舍 饭堂 食堂'
+    };
+    const ask=q&&!offline?answersFor(posts).filter(({id,q:name,a})=>
+      [name,a,aliases[id]].join(' ').toLowerCase().includes(q)):[];
     const pages=allPages.filter(([k,n])=>(n+(banners[k]?.[2]||'')+(keywords[k]||'')).includes(q));
     const clips=filmKeys.filter(k=>filmData[k].join(' ').includes(q));
     const matches=posts.filter(p=>[p.title,p.summary,briefText(p),p.body,p.category,topicOf(p),p.id===springIntake.slug?'招生 插班 转学 预登记 转入 一至八年级':''].join('\n').toLowerCase().includes(q));
     if(activeIntake())matches.sort((a,b)=>Number(b.id===springIntake.slug)-Number(a.id===springIntake.slug));
     out.innerHTML=!q?`<p>常用入口</p><div class="links">${['parents','admissions','primary','junior','arts','contact'].map(k=>link(k,names[k])).join('')}</div>`:
-      `<p>找到 ${pages.length+matches.length+clips.length} 条结果</p>${pages.map(([k,n])=>more(k,n)).join('')}${matches.map(p=>more('post/'+p.id,esc(p.title))).join('')}${clips.map(id=>filmButton(id,filmData[id][0],'search-film')).join('')}${!pages.length&&!matches.length&&!clips.length?'<p>请换个关键词试试，例如「美育」或「招生」。</p>':''}`;
+      `<p>找到 ${pages.length+matches.length+clips.length+ask.length} 条结果</p>${ask.map(item=>'<a class="more" href="'+href('admissions')+'#faq-'+item.id+'">'+esc(item.q)+icon('next',17)+'</a>').join('')}${pages.map(([k,n])=>more(k,n)).join('')}${matches.map(p=>more('post/'+p.id,esc(p.title))).join('')}${clips.map(id=>filmButton(id,filmData[id][0],'search-film')).join('')}${!pages.length&&!matches.length&&!clips.length&&!ask.length?'<p>请换个关键词试试，例如「美育」或「招生」。</p>':''}`;
   }
   loadArticleText()?.then(()=>{if(input.isConnected&&input.value)refresh()});
   input.oninput=refresh;
@@ -1592,6 +1719,7 @@ const handlers={zoom,search,film,menu,close:()=>modal.close(),top:()=>{main.focu
   'slide-next':()=>step(slide+1),'slide-prev':()=>step(slide-1),
   'art-next':()=>light(lightIndex+1),'art-prev':()=>light(lightIndex-1)};
 function bindEvents(){
+if(!offline)window.addEventListener('hashchange',openFamilyAnswer);
 for(const item of document.querySelectorAll('.subnav')){
   const enable=()=>item.classList.remove('dismissed');
   item.addEventListener('mouseenter',enable);
@@ -1611,6 +1739,10 @@ document.addEventListener('click',e=>{
       if(e.clientY<top||e.clientY>bottom||e.clientX<left||e.clientX>right)modal.close();
     }
     return;
+  }
+  if(modal.open&&el.matches('a[href*="#faq-"]')&&!e.metaKey&&!e.ctrlKey){
+    modal.close();
+    if(el.href===location.href)openFamilyAnswer();
   }
   if(el.matches('.skip')){e.preventDefault();main.focus();return}
   if(el.matches('a[href^="#"]')&&!e.ctrlKey&&!e.metaKey){
