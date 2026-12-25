@@ -753,7 +753,7 @@ figure{margin:0}
 .read-nav button:disabled,.shelf-nav button:disabled{opacity:.37;cursor:default}
 /* 横向浏览，不自动切换 */
 .shelf{min-width:0}
-.shelf>:first-child{--gap:clamp(18px,2.2vw,42px);display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 2 * var(--gap)) / 3);gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.shelf:where(:not(.phone-shelf))>:first-child{--gap:clamp(18px,2.2vw,42px);display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 2 * var(--gap)) / 3);gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .shelf>:first-child::-webkit-scrollbar{display:none}
 .shelf>:first-child>*{min-width:0;scroll-snap-align:start}
 .shelf button:focus-visible,.shelf>:first-child:focus-visible{outline-offset:-3px}
@@ -840,7 +840,8 @@ figure{margin:0}
 .contact .school-calls a{margin:0;min-height:34px}
 @media(max-width:880px){.guide-head{flex-wrap:wrap}.invitation .school-calls a,.invitation .school-calls a+a{font-size:18px}.school-calls a span{font-size:14px}}
 /* Keep the carousel controls comfortable to tap even on small phones. */
-.hero{touch-action:pan-y pinch-zoom}
+.hero,#lesson-view{touch-action:pan-y pinch-zoom}
+.school-intro strong,.split p:first-of-type strong{word-break:keep-all;overflow-wrap:anywhere}
 .hero-foot{z-index:2}
 .hero-foot button{touch-action:manipulation}
 .hero-foot .round{min-width:44px;min-height:44px}
@@ -1169,9 +1170,37 @@ figure{margin:0}
 .recent-label i{width:26px;height:1px;background:#c8b794}
 .recent-label time{font-size:13px;color:var(--muted)}
 .recent-feature h3{font-size:clamp(18px,1.37vw,22px);line-height:1.55}
-.recent-list{list-style:none;padding:0;border-top:2px solid var(--blue);align-self:start}
-.recent-list:only-child{grid-column:1/-1}
+/* Keep the feature in view while the news column scrolls. */
+.overview+.news-block{border-top:1px solid var(--line);border-bottom:0}
+main>.overview{padding-block:clamp(24px,2.5vw,42px)}
+.recent-feed{min-width:0}
+.recent-feed:only-child{grid-column:1/-1}
+.recent-window{max-height:345px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#adbac8 #eef1f3}
+.recent-window::-webkit-scrollbar{width:5px}
+.recent-window::-webkit-scrollbar-track{background:#eef1f3}
+.recent-window::-webkit-scrollbar-thumb{background:#adbac8;border-radius:4px}
+.recent-window:focus-visible,.recent-list a:focus-visible{outline-offset:-2px}
+.recent-list{display:grid;grid-auto-rows:1fr;list-style:none;padding:0;margin:0}
+.recent-feed{border-top:2px solid var(--blue)}
 .recent-list li{border-bottom:1px solid var(--line)}
+.recent-list a{min-height:100%;align-content:center}
+.recent-foot,.recent-steps:not([hidden]),.recent-steps button{display:flex;align-items:center}
+.recent-foot{justify-content:space-between;gap:6px;padding-top:11px}
+.recent-foot>.more{margin-left:auto;font-size:14px}
+.recent-steps{gap:11px}
+.recent-steps output{font:14px/1.5 Georgia,serif;letter-spacing:.05em;font-variant-numeric:tabular-nums;white-space:nowrap;color:#455e78}
+.recent-steps button{justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid #aab8c7;color:var(--blue)}
+.recent-steps button:last-child svg{transform:rotate(180deg)}
+.recent-steps button:disabled{opacity:.35;cursor:default}
+.recent-steps button:not(:disabled):is(:hover,:focus-visible){border-color:var(--blue);background:#eaf0f5}
+@media(min-width:881px){
+ .recent-list a{padding-right:10px}
+}
+@media print{
+ .recent-window{max-height:none!important;overflow:visible}
+ .recent-steps:not([hidden]){display:none}
+ .recent-list{display:block}
+}
 .recent-list a{display:grid;grid-template-columns:5.45em minmax(0,1fr) auto;gap:clamp(12px,1.1vw,18px);align-items:start;padding:clamp(8px,.65vw,11px) 0;line-height:1.5}
 .recent-list time,.as-list .tile .meta time{font:500 14px/1.6 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;color:#576d85}
 .news-copy{min-width:0;container-type:inline-size}
@@ -1531,4 +1560,69 @@ footer b{font-size:15px}
  .trail>div:has(>a:nth-child(4)) a{justify-self:start;min-height:39px}
  .trail>div:has(>a:nth-child(4)) a.selected{color:var(--blue)}
  .wx-bar small{font-size:12px}
+}
+/* Mobile reading density. Keep the mast, enquiry actions and phone targets intact. */
+@media screen and (max-width:760px){
+ :root{--title:21px;--sub:19px;--space:26px}
+ .section-head{margin-bottom:15px}
+ .more,.reel-foot .more,.actions .more{font-size:14px}
+ .school-intro{gap:19px}
+ .school-intro h2,.overview h2{font-size:20px}
+ .school-intro p,.split p,.points p,.lesson-view p,.profile-index p,.coverage p,.guide p,.guide li,.story>p,.wx-copy,.reading p,.report-head p,.letter p{font-size:15px;line-height:1.86}
+ .report-head h1,.wx-story .report-head h1{font-size:clamp(20px,5.2vw,23px)}
+ .school-intro .actions{margin-top:14px}
+ .facts{margin-top:18px;padding:16px 0 2px;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#bac4cf transparent}
+ .facts>div{flex:1 0 auto;padding-inline:7px;scroll-snap-align:start;gap:5px}
+ .facts div:nth-child(3){border-left:1px solid #dcdedb}
+ .facts dd{font-size:clamp(19px,5vw,25px);letter-spacing:-.035em}
+ .facts dt{font-size:12px;letter-spacing:0}
+ .facts small{font-size:11px;margin-left:3px}
+ .news-block{padding:19px 0 17px}
+ .news-block .recent-list a{padding:9px 2px 9px 0;align-content:center;align-items:start}
+ .recent-title{font-size:14px;line-height:1.55}
+ .recent-title .title-sub,.news-index .title-sub{font-size:13px;line-height:1.52}
+ .recent-list .news-brief,.news-index .news-brief{margin-top:3px;font-size:13px;line-height:1.55}
+ .recent-steps{gap:8px}
+ .recent-steps output{font-size:13px;letter-spacing:.02em}
+ .recent-steps button{width:37px;height:37px}
+ .recent-foot .more{font-size:13px;gap:6px}
+ .recent-foot .more svg{width:16px}
+ .lesson-tabs button{font-size:13px}
+ .lesson-view>div{padding:14px 16px 16px}
+ .lesson-view>img{aspect-ratio:1.98}
+ .lesson-view .more{margin-top:12px}
+ .lesson .stages h3,.pathgrid h3{font-size:18px}
+ .news-index .tile h3,.wx-intro h3{font-size:15px}
+ .news-index.as-list .tile h3{font-size:14px}
+ .news-index.as-list .tile{padding-block:10px}
+ .shelf.phone-shelf>:first-child{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:100%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+ .shelf.phone-shelf>.pathgrid{grid-auto-columns:calc((100% - 12px) / 2);gap:12px}
+ .shelf.phone-shelf>.pathgrid a{aspect-ratio:1.03}
+ .paths .shelf-nav,.paths .shelf-count{color:white}
+ .paths .shelf-track{background:#ffffff47}
+ .paths .shelf-track i{background:#f1d28c}
+ .paths .shelf-nav button{border-color:#ffffffad}
+ .shelf-nav{gap:9px;margin-top:12px}
+ .shelf-count{font-size:14px}
+ .shelf-nav button{width:37px;height:37px}
+ .shelf>.points{margin-bottom:0}
+ .shelf>.points>div,.profile-index dl>div{padding:12px 0 5px}
+ .profile-index dl>div{display:block}
+ .profile-index dl>div+div{border-top:none}
+ .profile-index dt,.coverage h3{font-size:17px}
+ .coverage article{padding-block:14px 3px}
+ .coverage article p{margin-bottom:8px}
+ .story-slides>.split{align-content:start;align-items:start;gap:15px;grid-template-columns:minmax(0,1fr)}
+ .story-slides>.split+.split{margin-top:0}
+ .story-slides>.split>img{height:auto;aspect-ratio:1.78;min-height:0;order:0}
+ .split+.phone-shelf{margin-top:var(--space)}
+ .split+.phone-shelf>.points{margin-top:0}
+ .reel-foot{margin-top:15px}
+}
+@media screen and (max-width:350px){
+ .recent-steps{gap:5px}
+ .recent-foot .more{gap:3px}
+ .recent-foot .more svg{display:none}
+ .facts>div{padding-inline:5px}
+ .recent-list time span:last-child{font-size:15px}
 }

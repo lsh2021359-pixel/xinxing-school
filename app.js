@@ -84,6 +84,9 @@ function filmGrid(keys=filmKeys){
     return `<div>${cover(id)}<small>${kind}</small><h3><button data-action="film" data-film="${id}">${title}</button></h3><p>${desc}</p></div>`;
   }).join('')}</div>`;
 }
+function filmSelection(keys){
+  return shelf('校园影片',filmGrid(keys));
+}
 function filmsPage(){
   return `<div class="filter" aria-label="按主题选择影片">${['全部影片',...new Set(filmKeys.map(k=>filmData[k][3]))].map((k,i)=>`<button data-kind="${k}" aria-pressed="${!i}">${k}</button>`).join('')}</div><div id="collection">${filmGrid()}</div>`;
 }
@@ -561,13 +564,23 @@ function recentNews(){
     <div class="news-copy"><h3>${esc(lead.title)}</h3>${newsBrief(lead)}</div>`,'recent-feature'):'';
   const feed=`<ol class="recent-list" aria-label="近期校园动态">${recent.map(p=>`<li>${link('post/'+p.id,
     `${recentDate(p)}<span class="news-copy"><span class="recent-title">${articleTitle(p.title)}</span>${newsBrief(p)}</span>${icon('next',17)}`)}</li>`).join('')}</ol>`;
-  return `<div class="recent-columns">${feature}${feed}</div>`;
+  return `<div class="recent-columns">${feature}<div class="recent-feed">
+    <div class="recent-window" id="news-window" tabindex="0" role="region" aria-label="校园新闻，可上下滚动">${feed}</div>
+    <div class="recent-foot">
+      <div class="recent-steps" hidden>
+        <button type="button" aria-label="上一条校园新闻" aria-controls="news-window">${icon('top',16)}</button>
+        <output aria-label="当前显示的新闻"></output>
+        <button type="button" aria-label="下一条校园新闻" aria-controls="news-window">${icon('top',16)}</button>
+      </div>
+      ${posts.some(isChronicle)?more('chronicles','浏览新星纪事'):''}
+    </div>
+  </div></div>`;
 }
 function newsBlock(category='校园新闻'){
   const isNews=category==='校园新闻';
   return `<div class="section-head">${heading('近期动态','Campus News')}
    <div class="tabs" role="group" aria-label="切换动态栏目">${['校园新闻','通知公告'].map(n=>`<button data-tab="${n}" aria-pressed="${category===n}">${n}</button>`).join('')}${more(isNews?'news':'notices','全部动态')}</div></div>
-   ${isNews?recentNews():list(by(category).slice(0,3))}${isNews&&posts.some(isChronicle)?'<div class="wx-home">'+more('chronicles','浏览新星纪事')+'</div>':''}`;
+   ${isNews?recentNews():list(by(category).slice(0,3))}`;
 }
 function gallery(limit){
   const data=works().slice(0,limit);
@@ -606,12 +619,12 @@ const coreFacts=[
 function schoolProfile(){
   const ref=(url,label)=>url.startsWith('https://')?outside(url,label,'more'):url.startsWith('post/')?postLink(url.slice(5),label):more(url,label);
   return `<section id="profile" class="profile-index"><h2>学校基本信息</h2>
-    <dl>${coreFacts.map(([key,text,a,first,b,second])=>`<div><dt>${key}</dt><dd><p>${text}</p><div class="profile-links">${ref(a,first)}${ref(b,second)}</div></dd></div>`).join('')}</dl>
+    ${shelf('学校基本信息',`<dl>${coreFacts.map(([key,text,a,first,b,second])=>`<div><dt>${key}</dt><dd><p>${text}</p><div class="profile-links">${ref(a,first)}${ref(b,second)}</div></dd></div>`).join('')}</dl>`,true)}
   </section>`;
 }
 function schoolRecords(){
   return `<section class="school-records" id="reports"><div>${eyebrow('校园纪事　 /　 IN THE NEWS')}<h2>校外报道</h2></div>
-    <div class="coverage">${references.map(r=>`<article><small><time datetime="${r.date}">${r.date.replaceAll('-','.')}</time>　${r.name}</small><h3>${r.label}</h3><p>${r.detail}</p>${outside(r.url,'阅读原文','more')}</article>`).join('')}</div></section>`;
+    ${shelf('校外报道',`<div class="coverage">${references.map(r=>`<article><small><time datetime="${r.date}">${r.date.replaceAll('-','.')}</time>　${r.name}</small><h3>${r.label}</h3><p>${r.detail}</p>${outside(r.url,'阅读原文','more')}</article>`).join('')}</div>`,true)}</section>`;
 }
 function overview(){
   return `<section class="wrap overview">
@@ -649,14 +662,14 @@ const features=[
 ];
 function pathways(){
   return `<section class="paths"><div class="wrap block"><div class="section-head">${heading('特色教育','Beyond the Classroom')}${more('programs','全部专题')}</div>
-   <div class="pathgrid">${features.map(([id,label,title,photo],index)=>link(id,`${imageOf(photo)}<div><small aria-hidden="true">${pad(index+1)}</small><h3>${label}</h3><p>${title}</p></div><span class="round">${icon('out')}</span>`)).join('')}</div></div></section>`;
+   ${shelf('特色教育',`<div class="pathgrid">${features.map(([id,label,title,photo],index)=>link(id,`${imageOf(photo)}<div><small aria-hidden="true">${pad(index+1)}</small><h3>${label}</h3><p>${title}</p></div><span class="round">${icon('out')}</span>`)).join('')}</div>`,true)}</div></section>`;
 }
 function invite(){
   return `<div class="invitation">${imageOf('aerial-32')}<div class="wrap"><div><h2>欢迎走进新星</h2><p>小学一年级、初中七年级及转学咨询</p></div><div class="actions">${go('admissions','入学指引')}${contactLinks()}</div></div></div>`;
 }
 function home(){
   slide=0;
-  return springStrip()+hero()+`<section id="recent" class="wrap block news-block">${newsBlock()}</section>`+overview()+lesson()+pathways()+
+  return springStrip()+hero()+overview()+`<section id="recent" class="wrap block news-block">${newsBlock()}</section>`+lesson()+pathways()+
     `<section class="wrap block reel"><div class="section-head">${heading('校园生活','School Life')}${more('films','新星影像馆')}</div>
     ${shelf('校园生活影片',filmGrid(['learning','beauty','space']))}
     <div class="reel-foot">${more('life','校园生活一览')}${more('gallery','美育展厅')}</div></section>`+invite();
@@ -696,6 +709,9 @@ function banner(key){
   return `<div class="banner b-${key}">${imageOf(file,'',true)}<div class="wrap"><small>${en}</small><h1>${names[key]}</h1><p>${words}</p></div><div class="paper-edge"></div></div>
    <div class="wrap trail">${link('home','首页')}<span> / </span>${names[key]}${group?`<div>${group.map(k=>link(k,names[k],k===key?'selected':'')).join('')}</div>`:''}</div>`;
 }
+function storyShelf(label,rows){
+  return shelf(label,'<div class="story-slides">'+rows+'</div>',true);
+}
 function split(image,title,content,reverse=false){
   return `<div class="split ${reverse?'reverse':''}">${imageOf(image,title)}<div><h2>${title}</h2>${content}</div></div>`;
 }
@@ -706,7 +722,7 @@ function sectionHead(cn,en,url,label){
   return `<div class="section-head">${heading(cn,en)}${url?more(url,label):''}</div>`;
 }
 function points(rows){
-  return `<div class="points">${rows.map(([title,body],i)=>`<div><small>${pad(i+1)}</small><h3>${title}</h3><p>${body}</p></div>`).join('')}</div>`;
+  return shelf('教学要点',`<div class="points">${rows.map(([title,body],i)=>`<div><small>${pad(i+1)}</small><h3>${title}</h3><p>${body}</p></div>`).join('')}</div>`,true);
 }
 const policyLink = outside(scheme,'2026 年增城区招生方案');
 const postLink=(id,label)=>posts.some(p=>p.id===id)?more('post/'+id,label):'';
@@ -802,8 +818,8 @@ function turnLetter(reader,op){
   else if(!reader.classList.contains('continuous'))setLetterPage(reader,page+(op==='next'?1:-1));
 }
 
-function shelf(label,body){
-  return `<div class="shelf" role="region" aria-label="${label}">
+function shelf(label,body,phoneOnly=false){
+  return `<div class="shelf${phoneOnly?' phone-shelf':''}" role="region" aria-label="${label}">
     ${body}
     <div class="shelf-nav">
       <div class="shelf-track"><i></i></div>
@@ -816,6 +832,11 @@ function shelf(label,body){
 function updateShelf(wrap,move=0){
   const rail=wrap.firstElementChild;
   const n=rail.children.length;
+  if(n<2||rail.scrollWidth<=rail.clientWidth+1){
+    wrap.classList.remove('active');
+    rail.removeAttribute('tabindex');
+    return;
+  }
   const stride=rail.children[1].offsetLeft-rail.children[0].offsetLeft;
   if(!stride)return;
   const shown=Math.max(1,Math.round(rail.clientWidth/stride));
@@ -840,8 +861,65 @@ function updateShelf(wrap,move=0){
   indicator.style.width=shown/n*100+'%';
   indicator.style.left=current/n*100+'%';
 }
+let recentObserver;
+function mountRecent(){
+  recentObserver?.disconnect();
+  const windowEl=$('.recent-window');
+  if(!windowEl)return;
+  const list=$('.recent-list',windowEl), panel=windowEl.parentElement;
+  const controls=$('.recent-steps',panel), counter=$('output',controls);
+  const [up,down]=$$('button',controls);
+  const total=list.children.length;
+  if(!total)return;
+  let stride=0, shown=0;
+  const first=()=>Math.max(0,Math.min(total-shown,Math.round(windowEl.scrollTop/stride)));
+  function position(){
+    if(!stride)return;
+    const i=first();
+    const label=pad(i+1)+'–'+pad(i+shown)+' / '+pad(total);
+    if(counter.textContent!==label)counter.textContent=label;
+    up.disabled=windowEl.scrollTop<=0.5;
+    down.disabled=windowEl.scrollTop>=windowEl.scrollHeight-windowEl.clientHeight-1;
+  }
+  function size(){
+    // Uniform grid rows follow the tallest item, including enlarged text.
+    stride=list.getBoundingClientRect().height/total;
+    if(!stride)return;
+    const phone=matchMedia('(max-width:760px)').matches;
+    const rows=phone?3:4;
+    shown=Math.min(total,rows,Math.max(2,Math.floor((phone?400:420)/stride)));
+    // Match the scroll range to whole CSS pixels. A fractional remainder
+    // can consume the next swipe instead of scrolling the page.
+    const travel=Math.floor((total-shown)*stride);
+    windowEl.style.maxHeight=(stride*total-travel)+'px';
+    controls.hidden=shown===total;
+    windowEl.tabIndex=shown===total?-1:0;
+    position();
+  }
+  function move(to){
+    const index=Math.max(0,Math.min(total-shown,to));
+    windowEl.scrollTo({top:index===total-shown?list.scrollHeight:index*stride,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+  up.onclick=()=>move(first()-1);
+  down.onclick=()=>move(first()+1);
+  windowEl.addEventListener('scroll',position,{passive:true});
+  windowEl.addEventListener('keydown',e=>{
+    const i=first();
+    const targets={ArrowDown:i+1,ArrowUp:i-1,PageDown:i+shown,PageUp:i-shown,Home:0,End:total};
+    if(!(e.key in targets)||e.ctrlKey||e.metaKey||e.altKey)return;
+    if((targets[e.key]<0&&i===0)||(targets[e.key]>i&&i+shown===total&&e.key!=='End'))return;
+    e.preventDefault();
+    move(targets[e.key]);
+  });
+  size();
+  if(typeof ResizeObserver==='function'){
+    recentObserver=new ResizeObserver(size);
+    recentObserver.observe(list);
+  }
+}
 function enhanceContent(){
   mountCarousel();
+  mountRecent();
   for(const picture of $$('.wx-photo picture')){
     const photo=$('img',picture), update=()=>{if(photo.currentSrc)picture.closest('a').href=photo.currentSrc};
     photo.addEventListener('load',update);
@@ -860,7 +938,7 @@ function enhanceContent(){
   $$('.shelf').forEach(wrap=>{
     const rail=wrap.firstElementChild;
     rail.setAttribute('aria-label',wrap.getAttribute('aria-label'));
-    rail.setAttribute('role','group');
+    if(rail.tagName!=='DL')rail.setAttribute('role','group');
     rail.addEventListener('scroll',()=>updateShelf(wrap),{passive:true});
     updateShelf(wrap);
   });
@@ -872,7 +950,7 @@ function content(key){
     return split('xinxing','学校简介',`<p>${intro}</p><p>${details}</p><p>校园建筑面积 21,538 平方米。小学部设 42 个教学班，初中部设 12 个教学班。</p>${filmButton('promo','观看学校宣传片')}`)+facts()
     +`<div class="ideals">${eyebrow('育人宗旨')}<h2>“六个一”培养目标</h2><div>${['一副好身体','一手好字','一副好口才','一项好特长','一份优异的成绩单','一双能发现美的眼睛'].map((v,i)=>`<span><i>0${i+1}</i>${v}</span>`).join('')}</div><p>校风　·　做最好的自己，做最真实的自己</p></div>`
     +row('study','从小学到初中','小学阶段，孩子从倾听、阅读、书写和表达练起。进入七年级，老师指导学生预习、整理笔记、制订复习计划。班主任也会留意孩子能否适应新的作息、融入班级，及时与家长沟通。',more('study','了解教育教学'),true)
-    +schoolProfile()+schoolRecords()+sectionHead('我们的校园','Campus Films','campus','校园环境')+filmGrid(['promo','aerial','poetry'])+enrol();
+    +schoolProfile()+schoolRecords()+sectionHead('我们的校园','Campus Films','campus','校园环境')+filmSelection(['promo','aerial','poetry'])+enrol();
   case 'group':
     return row('gate','新星教育集团','新星教育集团深耕学前教育与九年一贯制教育，办学足迹延伸至广东广州、东莞、湛江和湖南衡阳等地。广州市增城区新星学校是集团旗下的九年一贯制民办学校，设小学部与初中部。',more('about','了解新星学校'))
     +row('primary','让爱与尊重伴随孩子成长','在新星，老师关心孩子掌握了多少知识，也留意他从什么时候开始愿意开口、愿意为伙伴讲解一道题。每个孩子的步调不同，老师要做的是了解眼前的这个人。',more('chair','阅读董事长寄语'),true);
@@ -893,7 +971,7 @@ function content(key){
     return row('teacher','从课堂学习到课后巩固','课堂上，老师围绕本节课的重点讲解知识和方法，再通过练习了解学生掌握得怎么样。对于容易混淆的知识点，老师会在课后辅导中进一步讲解，帮助学生巩固所学。',more('teachers','了解师资教研'))
     +points(teaching.slice(1).map(([name,,desc])=>[name,desc]))
     +sectionHead('两个学部，九年成长','Our Divisions')+stages()
-    +sectionHead('学习的过程与成果','Student Work','outcomes','查看学习成果')+filmGrid(['learning','arts','poetry'])+enrol();
+    +sectionHead('学习的过程与成果','Student Work','outcomes','查看学习成果')+filmSelection(['learning','arts','poetry'])+enrol();
   case 'primary':
     return row('primary','小学部 · 一至六年级','从一年级的校园适应到六年级的学段衔接，小学部以倾听、表达、书写和阅读为起点。老师带孩子在课堂上试着提问，在练习中发现问题，再把自己的思路讲给同伴听。',more('admissions','小学入学指引'))
     +points([['入学适应','找到自己的座位，学会整理书包，认识可以求助的人。从一天的真实生活里建立安全感。'],['打好基础','读一段文字，说出自己读懂的意思。做一道数学题，画出数量关系，检查单位和每一步算式。'],['学会表达','六年级的英语小社里，学生自己试着准备内容、带领活动。一次尝试结束后，还可以为下一次修改做法。']])
@@ -904,30 +982,30 @@ function content(key){
     +row('parents','陪孩子适应七年级','新学期，班主任通过谈心和班级活动，了解孩子与同学相处的情况，留意情绪变化和学习压力。家长也可以在家长沙龙里与老师交流学习习惯、青春期沟通和手机使用等问题。',more('teachers','了解家校沟通'),true)+postList('初中部')+enrol();
   case 'teachers':
     return row('principal','卢映晖校长','2026 年秋季，卢映晖校长到任新星学校。履职时，他已有 32 年一线教学经历、28 年班主任工作经历和 28 年广东民办教育经历，曾任黄广附属学校初中部负责人。卢校长倡导以德启智，重视学生品格、学习习惯和自主学习能力的培养。',more('about','了解新星学校'))
-    +row('tutor','跟进每个学生的学习','学生的基础各有不同。老师结合课堂表现和练习情况，了解学生遇到的困难。晚辅时，各科老师轮流进班，为仍有疑问的学生讲解，帮助他们巩固当天所学。',more('study','了解课堂教学'),true)
+    +storyShelf('师资教研',row('tutor','跟进每个学生的学习','学生的基础各有不同。老师结合课堂表现和练习情况，了解学生遇到的困难。晚辅时，各科老师轮流进班，为仍有疑问的学生讲解，帮助他们巩固当天所学。',more('study','了解课堂教学'),true)
     +row('staff','教师教研与交流','老师们通过集体备课和教学研讨，交流学科重点的教法和学生学习中的难点。学校还与华中师范大学教育学院开展合作，围绕师范生培养和美育课程衔接开展交流。',postLink('ccnu','华中师范大学教育学院实习实践基地'))
-    +row('parents',teaching[3][1],teaching[3][2],more('chair','阅读董事长家书'),true)+postList('教师风采');
+    +row('parents',teaching[3][1],teaching[3][2],more('chair','阅读董事长家书'),true))+postList('教师风采');
   case 'outcomes':
-    return row('learning-103','一份作业如何走进展厅','作业里的一处修改、一张用来说明思路的图，都能讲出学习的过程。在学习成果展上，学生把自己做过的事讲给同伴、老师和家长听。',filmButton('learning','观看学习成果展'))
+    return storyShelf('学习成果',row('learning-103','一份作业如何走进展厅','作业里的一处修改、一张用来说明思路的图，都能讲出学习的过程。在学习成果展上，学生把自己做过的事讲给同伴、老师和家长听。',filmButton('learning','观看学习成果展'))
     +row('award','从口语表达到汉字书写','学校曾获广东省第六届汉字书写大会最佳组织奖、全国青少年英语口语大赛广东省赛区优秀组织单位。课堂上的朗读、书写和表达，在校外也有了展示的舞台。',filmButton('promo','观看学校宣传片'),true)
-    +row('player','球场上的第一次出征','2021 年，新星棒垒球队首次参加广东省大中小学生棒垒球锦标赛，获小学组第三名。两年后，学校获授“全国软式棒垒球实验学校”称号。',postLink('softball','查看授牌报道'))
+    +row('player','球场上的第一次出征','2021 年，新星棒垒球队首次参加广东省大中小学生棒垒球锦标赛，获小学组第三名。两年后，学校获授“全国软式棒垒球实验学校”称号。',postLink('softball','查看授牌报道')))
     +sectionHead('学生作品','Student Gallery','gallery','进入展厅')+gallery(3);
 
 
   case 'programs':
-    return features.map(([id,label,title,photo,desc],i)=>row(photo,label+' · '+title,desc+[
+    return storyShelf('特色教育专题',features.map(([id,label,title,photo,desc],i)=>row(photo,label+' · '+title,desc+[
       '孩子自己落笔，自己选择颜色，也有机会从头再试一遍。',
       '从 2019 年的校队，到各年级的班级联赛，越来越多的孩子走上球场。',
       '队列和体能练习融入日常，七年级新生还会在集体任务中练习自我管理。',
       '老师、孩子和附近居民一起布展、做剪纸、画长卷。'
-    ][i],more(id,'查看专题'),!!(i%2))).join('');
+    ][i],more(id,'查看专题'),!!(i%2))).join(''));
   case 'arts':
     return row('ink','留给孩子的 90 分钟','同样是画放学路上的树，有人先画枝丫，有人记得树下的影子。在新星，一节美术课有 90 分钟。老师把第一笔留给孩子，给他时间去观察、动手，再换个办法试一次。',filmButton('beauty','观看《美的发生》'))
     +row('atelier','美术小院与“星万象”儿童艺术馆','2023 年，学校启动美育项目建设，建成美术小院。2025 年，“星万象”儿童艺术馆落成。水墨、陶艺和综合材料作品从美术小院走进展厅。面对一幅画，老师先听孩子介绍，他记住的是哪一段路，为什么用了这样的颜色。',more('gallery','走进美育展厅'),true)
-    +sectionHead('美育影像','Arts in Motion')+filmGrid(['beauty','arts','poetry'])
+    +sectionHead('美育影像','Arts in Motion')+filmSelection(['beauty','arts','poetry'])
     +sectionHead('作品选登','Selected Works','gallery','全部作品')+gallery(3)
     +row('neighbors','星无界 · 社区美育坊','把校园里的创作带到社区，一起完成一幅长卷、一场展览，让来往的邻居也加入进来。',more('community','了解星无界'));
-  case 'gallery': return gallery()+ (by('美育作品').some(p=>!p.image)?list(by('美育作品').filter(p=>!p.image)):'')+sectionHead('从课堂到展厅','On Film')+filmGrid(['learning','beauty','arts']);
+  case 'gallery': return gallery()+ (by('美育作品').some(p=>!p.image)?list(by('美育作品').filter(p=>!p.image)):'')+sectionHead('从课堂到展厅','On Film')+filmSelection(['learning','beauty','arts']);
   case 'baseball':
     return row('player','每一个位置都重要','击球手盯着来球，跑垒员判断时机，防守队员寻找接应。同一个瞬间，场上的孩子要做出不同的选择，才能一起完成一次配合。',postLink('softball','查看校园报道'))
     +points([['2019 年 · 校队起步','学校引入棒垒球项目，从校队训练开始。'],['2021 年 · 走上赛场','举办首届新星杯 T-ball 垒球挑战赛。校队首次出征省大中小学生棒垒球锦标赛，获得小学组第三名。'],['2023 年 · 校园联赛','项目在各年级推广后，学校获授全国软式棒垒球实验学校称号，第二届“校长杯”联赛开赛。']])
@@ -939,11 +1017,11 @@ function content(key){
     return row('neighbors','从一张红纸开始','对折、再对折，剪去一个小角，打开后会变成怎样的图案？“星无界”社区美育坊把剪纸带到邻里之间，孩子、家长和老师围坐在一起，互相看看手中的花样。',filmButton('paper','观看非遗剪纸活动'))
     +row('space','把逸龙湾的长廊变成展厅','挂起图画，调整间距，退后几步再看一次。新星老师和社区伙伴一起布置逸龙湾的公共空间，让每天从这里经过的居民，看到孩子眼中的世界。',filmButton('space','观看布展记录'),true);
   case 'life':
-    return row('running','课间去哪里？','走出教室，沿林荫道到操场，和队友练习传接球。也可以拐进书屋，坐在窗边，读完上次没有读完的几页。',more('campus','漫步校园'))
+    return storyShelf('校园生活',row('running','课间去哪里？','走出教室，沿林荫道到操场，和队友练习传接球。也可以拐进书屋，坐在窗边，读完上次没有读完的几页。',more('campus','漫步校园'))
     +row('court','球场上的伙伴','有些同学喜欢一遍遍练习运球，有人更喜欢和队友一起跑垒。从日常练习到班级联赛，操场给每个愿意尝试的孩子留了位置。',more('baseball','了解棒垒球'),true)
     +row('performance','从操场走上舞台','站在舞台中央，学生们要在同一个节拍里起势、出拳、收势。平日里练熟的动作，合到一起，就成了一场集体武术表演。',more('defense','了解国防教育'))
-    +row('library','在书屋，读到自己的故事','翻开校刊《星坐标》，能读到同学们写下的日常，也能看到他们用画笔记住的校园。七期校刊，收录了 450 余份作品。',more('magazine','浏览校刊封面'),true)
-    +sectionHead('校园影像','Campus Films','films','全部影片')+filmGrid(['poetry','defense','paper']);
+    +row('library','在书屋，读到自己的故事','翻开校刊《星坐标》，能读到同学们写下的日常，也能看到他们用画笔记住的校园。七期校刊，收录了 450 余份作品。',more('magazine','浏览校刊封面'),true))
+    +sectionHead('校园影像','Campus Films','films','全部影片')+filmSelection(['poetry','defense','paper']);
   case 'magazine': return `<div class="journal"><h2>《星坐标》封面选登</h2><p>七期校刊，450 余份作品。这里选取其中六期封面，沿着一幅幅画，回看同学们的校园记忆。</p>${shelf('校刊封面',`<div class="covers">${[1,2,3,4,5,6].map(n=>imageOf('issue'+n,'《星坐标》校刊封面选登 '+n)).join('')}</div>`)}</div>`;
   case 'films':return filmsPage();
   case 'chronicles':return springHighlight()+wxCollection();
@@ -1236,7 +1314,9 @@ document.addEventListener('click',e=>{
   if(target!=null)step(+target);
   if(art!=null&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();light(+art)}
   if(tab){
+    if(el.getAttribute('aria-pressed')==='true')return;
     $('.news-block').innerHTML=newsBlock(tab);
+    mountRecent();
     $('[data-tab="'+tab+'"]').focus({preventScroll:true});
   }
 });
@@ -1253,7 +1333,7 @@ window.addEventListener('resize',()=>$$('.shelf').forEach(wrap=>updateShelf(wrap
 let touch;
 document.addEventListener('touchcancel',()=>{touch=null},{passive:true});
 document.addEventListener('touchstart',e=>{
-  const target=e.target.closest('.hero,.viewer,.reader:not(.continuous)');
+  const target=e.target.closest('.hero,.viewer,.reader:not(.continuous),#lesson-view');
   touch=e.touches.length===1&&target?{target,x:e.touches[0].clientX,y:e.touches[0].clientY}:null;
 },{passive:true});
 document.addEventListener('touchend',e=>{
@@ -1265,6 +1345,11 @@ document.addEventListener('touchend',e=>{
     if(modal.open&&modal.matches('.viewer'))light(lightIndex+Math.sign(dx));
     else if(target.matches('.reader'))turnLetter(target,dx>0?'next':'prev');
     else if(target.matches('.hero'))step(slide+Math.sign(dx));
+    else if(target.id==='lesson-view'){
+      const tabs=$$('[data-lesson]');
+      const active=tabs.findIndex(el=>el.getAttribute('aria-pressed')==='true');
+      tabs[(active+Math.sign(dx)+tabs.length)%tabs.length]?.click();
+    }
   }
 },{passive:true});
 
