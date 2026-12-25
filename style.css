@@ -1857,3 +1857,46 @@ footer b{font-size:15px}
  .wx-end+.wx-note{margin-top:12px}
  .wx-main>.reading-next:not([hidden])+.wx-note{margin-top:15px}
 }
+
+/* Junior school: historical destinations and guidance */
+.next-schools{display:grid;grid-template-columns:4fr 5fr;gap:7%;align-items:start;margin-block:var(--space);border-block:1px solid var(--line);padding-block:clamp(28px,4vw,52px)}
+.next-schools [hidden]{display:none!important}
+.next-intro h2{font-size:clamp(24px,2.2vw,34px);font-family:var(--serif);color:var(--blue);margin:0 0 16px}
+.next-intro p{color:#394f66;text-align:justify;text-indent:2em;font-size:16px;line-height:1.95;margin:0 0 12px}
+.next-intro .more{font-size:15px;margin-top:5px}
+.next-index{min-width:0}
+.next-controls{display:flex;gap:12px;margin-bottom:14px}
+.next-controls label,.next-controls select{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #c8d0d7;border-radius:4px;color:var(--blue);padding:0 10px;height:42px;font-size:15px}
+.next-controls label{flex:1;min-width:0}
+.next-controls label:focus-within,.next-controls select:focus-visible,.next-scroll:focus-visible{outline:2px solid #a37131;outline-offset:1px}
+.next-controls input{min-width:0;font-size:16px;flex:1;outline:0;border:none;background:transparent;color:var(--ink)}
+.next-caption,.next-scroll li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px}
+.next-caption{color:var(--blue);background:#edf1f5;border-top:2px solid var(--blue);font-size:14px;font-weight:600}
+.next-scroll{max-height:240px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8899ac #e4e8ed;border-bottom:1px solid var(--line)}
+.next-scroll ul{list-style:none;margin:0;padding:0}
+.next-scroll li{border-bottom:1px solid var(--line);font-size:15px;color:var(--ink);line-height:1.65}
+.next-scroll li span+span{flex-shrink:0;font-size:14px;color:#455f7c;text-align:right;font-variant-numeric:tabular-nums}
+.next-empty{color:#435976;padding:18px 12px;font-size:15px}
+.next-note{font-size:13px;color:#546579;line-height:1.75;margin-top:10px}
+@media(max-width:900px){
+ .next-schools{grid-template-columns:100%;gap:18px;padding-block:22px}
+ .next-intro h2{font-size:22px;margin-bottom:10px}
+ .next-intro p{font-size:15px;line-height:1.8;margin-bottom:5px}
+ .next-intro .more{font-size:14px}
+ .next-controls{gap:8px;margin-bottom:10px}
+ .next-controls label,.next-controls select{padding:0 6px;font-size:14px}
+ .next-controls input{width:0}
+ .next-caption,.next-scroll li{padding:10px 6px;gap:7px;font-size:14px}
+ .next-scroll li span+span{font-size:13px}
+ .next-scroll{max-height:226px}
+}
+@media(max-width:370px){
+ .next-scroll li span+span{font-size:12px;white-space:nowrap}
+ .next-scroll li{font-size:13.5px;min-height:45px}
+ .next-scroll{max-height:225px}
+}
+@media print{
+ .next-schools{display:block}
+ .next-controls{display:none}
+ .next-scroll{overflow:visible;max-height:none}
+}
