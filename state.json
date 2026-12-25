@@ -1,5 +1,16 @@
 {
-  "baidu": {},
+  "baidu": {
+    "https://www.gzxxschool.cn/": "cfa32e03a838b79e7e98baddcc5e99ae7998ab96c91b0a573244848f80e5b2f9",
+    "https://www.gzxxschool.cn/admissions/": "ea8b33cdbcde5ced906aea4b86ee74be67fb29179493bb698e18ca25bd2d6289",
+    "https://www.gzxxschool.cn/post/transfer-spring/": "c3b398e733aa516e85541bf5ec552a34019fdc120bfc0993ba7eb19d40c4ff14",
+    "https://www.gzxxschool.cn/contact/": "aa978fa03adacb80c734c1e645746b53760dceea824146564942c9fa8467efb2",
+    "https://www.gzxxschool.cn/about/": "64bdea8444275d6be2ae1de5bcc8487ad50c32f5c51634435f354b2f13791e55",
+    "https://www.gzxxschool.cn/parents/": "9b45875bfd6db3e7b77fcd4816964fa89a92b7eb11f5d51c998fc4b7bf9b4a3a",
+    "https://www.gzxxschool.cn/primary/": "ae09fbf4a7d822ce15e154d18a4b2074898d46c0927b7f2e43643b29a5626379",
+    "https://www.gzxxschool.cn/junior/": "04e08bb0d6b5d2e822c34789be7f064d70cfaac3e640ede153f8d42a259d59fb",
+    "https://www.gzxxschool.cn/study/": "8b228577400f93a00095c0b80e86cdbec83b9b612504adeedc2c103419863582",
+    "https://www.gzxxschool.cn/programs/": "0d9ce4cb167f3847790c04460879464d5fa6ab7e09411d85d3c1732799a4cb3e"
+  },
   "indexnow": {
     "https://www.gzxxschool.cn/": "cfa32e03a838b79e7e98baddcc5e99ae7998ab96c91b0a573244848f80e5b2f9",
     "https://www.gzxxschool.cn/about/": "64bdea8444275d6be2ae1de5bcc8487ad50c32f5c51634435f354b2f13791e55",
@@ -119,5 +130,10 @@
     "https://www.gzxxschool.cn/post/story-defense-curriculum/": "1a14ea96517c1647d8107baea3e8fb3e5676402388a3ef0bc1e7d4f503e41110",
     "https://www.gzxxschool.cn/post/story-national-holiday-2026/": "1385842f1882b66b12f5c0d5fb6ced5dd9c4a875c659fa3ad21ea9185dedf185",
     "https://www.gzxxschool.cn/post/story-menu-week-2/": "9f78ce4cf5237e46c3284ba45029643f8f431397d98e2782c7d6497ced141a07"
-  }
+  },
+  "lastBaidu": {
+    "day": "2026-12-25",
+    "remain": 0
+  },
+  "exhausted": "2026-12-25"
 }
