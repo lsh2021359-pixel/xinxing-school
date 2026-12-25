@@ -195,7 +195,10 @@ function wxBody(p){
       continue;
     }
     flush();
-    if(kind==='table'){
+    if(kind==='missing'){
+      n++;
+      out.push('<div class="wx-caption">第 '+esc(String(value))+' 张配图暂未收录。'+outside(p.wx,'查看微信原文')+'</div>');
+    }else if(kind==='table'){
       out.push('<div class="wx-table" tabindex="0" aria-label="考点一览"><table><tbody>'+value.map(row=>'<tr>'+row.map(([v,r,c])=>`<td rowspan="${r}" colspan="${c}">${esc(v)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>');
     }else if(kind==='transcript'){
       out.push('<details class="wx-text"><summary>阅读文字版</summary>'+value.map(line=>'<p>'+esc(line)+'</p>').join('')+'</details>');
