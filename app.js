@@ -103,8 +103,10 @@ function film(e){
 }
 
 const main = browser && $('main'), modal = browser && $('dialog');
+export const coreIdea='发现每个孩子身上的星光';
+export const ideaStatement='学校的核心育人理念是“'+coreIdea+'”。';
 const heroData = [
-  ['star','发现每个孩子','身上的','星光','广州增城　 · 　九年一贯制学校',filmButton('promo','观看学校宣传片'),'两个孩子追着纸飞机跑过开满鲜花的山坡'],
+  ['star','发现每个孩子','身上的','星光','新星学校　 · 　核心育人理念',filmButton('promo','观看学校宣传片'),'两个孩子追着纸飞机跑过开满鲜花的山坡'],
   ['studio','从一节美术课','看见','创造','新星美育　 · 　90 分钟美术课堂',more('arts','走进新星美育'),'阳光下，女孩在画布上画一条金鱼'],
   ['ball','每一次挥棒','都是','成长','校园体育　 · 　棒垒球特色课程',more('baseball','了解棒垒球'),'绿荫下，少年在球场挥棒'],
   ['xinxing','四望岗上','走进','新星','广州增城　 · 　甘竹山路 12 号',more('campus','漫步校园'),'新星学校航拍，林木环绕的教学楼与运动场']
@@ -392,7 +394,7 @@ function contactLinks(){
 }
 function frame(){
   const head=`<div class="mast-inner">${mastBrand}<nav aria-label="主导航">${nav.map(navItem).join('')}</nav><div class="head-tools">${link("admissions","招生入学","mobile-enrol")}<button aria-label="站内搜索" data-action="search">${icon('search',23)}</button><button aria-label="全部栏目" data-action="menu">${icon('menu',24)}</button></div></div>`;
-  const foot=`<div class="wrap"><div class="foot-top"><div>${brand}<p>让爱与尊重，伴随孩子成长</p></div>
+  const foot=`<div class="wrap"><div class="foot-top"><div>${brand}<p>${coreIdea}</p></div>
     <div class="quick"><b>快速访问</b>${[extra[4],extra[5],extra[8],extra[14],nav[7],['parents','家长指南']].map(([k,n])=>link(k,n)).join('')}</div>
     <div class="touch"><b>联系我们</b>${contactLinks()}<a href="${map}" target="_blank" rel="noopener">${icon('pin',18)}${address}</a></div></div>
     <div class="foot-base">© ${new Date().getFullYear()} ${school}<button data-action="top">回到顶部 ${icon('top',16)}</button></div></div>`;
@@ -589,7 +591,7 @@ function gallery(limit){
     <b>${esc(p.title)}</b><small>${esc(p.summary)}</small></a>`).join('')}</div>`;
 }
 
-const intro='广州市增城区新星学校创办于 2006 年 9 月，是新星教育集团旗下的一所九年一贯制民办学校。学校<strong>办学实力位居增城区第一梯队</strong>。';
+const intro='广州市增城区新星学校创办于 2006 年 9 月，是新星教育集团旗下的一所九年一贯制民办学校。学校<strong>办学实力位居增城区第一梯队</strong>。'+ideaStatement;
 const details='学校坐落于广州市增城区新塘镇甘竹山路12号，与四望岗公园相连，设小学部和初中部。自 2016 年起，学校持续推进课堂教学改革，在国家课程之外开设四十余门选修课，形成美育、棒垒球、国防教育三大特色。';
 function facts(){
   return `<dl class="facts">${[['2006','年','学校创办'],['56,700','㎡','校园占地'],['54','个','教学班级'],['14,023','㎡','运动场面积']].map(([n,u,label])=>`<div><dt>${label}</dt><dd>${n}<small>${u}</small></dd></div>`).join('')}</dl>`;
@@ -1626,8 +1628,8 @@ export function publicPaths(rows){
   return [...allPages.map(([k])=>href(k)),...rows.map(p=>'/post/'+p.id)];
 }
 const descriptions={
-  home:schoolSummary+'了解课堂教学、美育、棒垒球、国防教育及招生入学。',
-  about:schoolSummary+'查阅校址、办学历程、师资、特色课程、实习实践基地及校外报道。',
+  home:schoolSummary+ideaStatement+'了解课堂教学、美育、棒垒球、国防教育及招生入学。',
+  about:schoolSummary+ideaStatement+'查阅校址、办学历程、师资、特色课程、实习实践基地及校外报道。',
   news:school+'校园动态，按教育教学、家校共育、校园生活、教师成长及招生入学查阅校园报道。',
   notices:school+'通知公告，查阅增城区教育局招生方案与学校收费批复，请留意适用学年。',
   group:'新星教育集团办学概况及其所属的广州市增城区新星学校。了解集团教育理念、办学区域和小学、初中教育。',
@@ -1673,7 +1675,7 @@ export function renderSite(template,path,rows,site,{directory=false,information}
   if(path==='/about')sources.push(...references.map(r=>r.url));
   const structured={'@context':'https://schema.org','@graph':[
     {...org,'@type':'School',name:school,legalName:school,alternateName:['增城区新星学校','新星学校'],url:site+'/',foundingDate:'2006-09',
-      description:schoolSummary+'学校开设美育、棒垒球和国防教育特色课程。',mainEntityOfPage:{'@id':site+'/about'+(directory?'/':'')+'#content'},
+      description:schoolSummary+ideaStatement+'学校开设美育、棒垒球和国防教育特色课程。',mainEntityOfPage:{'@id':site+'/about'+(directory?'/':'')+'#content'},
       hasMap:map,contactPoint:[
         {'@type':'ContactPoint',contactType:'招生咨询',name:'招生办',telephone:'+86-20-82771593',availableLanguage:'zh-CN'},
         {'@type':'ContactPoint',contactType:'招生咨询',name:teacher,telephone:'+86-'+mobile,availableLanguage:'zh-CN'}
@@ -1769,7 +1771,7 @@ function search(){
   show('find','站内搜索',`<h2>站内搜索</h2><label>${icon('search',25)}<input type="search" placeholder="搜索栏目、文章与作品" aria-label="输入搜索内容" maxlength="120"></label><div id="results" aria-live="polite"></div>`);
   const input=$('.find input'),out=$('#results');
   const keywords={
-    home:'黑板上的《春》',about:'六个一 培养目标 学校简介',chair:'肖珊 岁月向前，孩子向上 2027年新年家书',study:'课堂教学 学习方法 晚辅 课后答疑 家校沟通',
+    home:'黑板上的《春》',about:ideaStatement+' 六个一 培养目标 学校简介',chair:'肖珊 岁月向前，孩子向上 2027年新年家书',study:'课堂教学 学习方法 晚辅 课后答疑 家校沟通',
     junior:'新星笔记 思维导图 错题整理 打点式资料 家长沙龙 小升初 小初衔接 住宿',
     teachers:'卢映晖 校长 教师 晚辅 家长会 进步清单',contact:address+phone+teacher+mobile+'电话地址',
     parents:'入学 插班 学费 交通 到校 导航 咨询 热线 电话 地址 转学',admissions:'报名 学费 咨询 招生简章 2027年春季插班生 转学 直升 摇号 教学质量 收费 性价比 常见问题',arts:'美的发生短片'
