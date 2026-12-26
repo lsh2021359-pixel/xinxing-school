@@ -394,7 +394,7 @@ function contactLinks(){
 }
 function frame(){
   const head=`<div class="mast-inner">${mastBrand}<nav aria-label="主导航">${nav.map(navItem).join('')}</nav><div class="head-tools">${link("admissions","招生入学","mobile-enrol")}<button aria-label="站内搜索" data-action="search">${icon('search',23)}</button><button aria-label="全部栏目" data-action="menu">${icon('menu',24)}</button></div></div>`;
-  const foot=`<div class="wrap"><div class="foot-top"><div>${brand}<p>${coreIdea}</p></div>
+  const foot=`<div class="wrap"><div class="foot-top"><div>${brand}<p>${coreIdea.replace('发现','发现 ')}</p></div>
     <div class="quick"><b>快速访问</b>${[extra[4],extra[5],extra[8],extra[14],nav[7],['parents','家长指南']].map(([k,n])=>link(k,n)).join('')}</div>
     <div class="touch"><b>联系我们</b>${contactLinks()}<a href="${map}" target="_blank" rel="noopener">${icon('pin',18)}${address}</a></div></div>
     <div class="foot-base">© ${new Date().getFullYear()} ${school}<button data-action="top">回到顶部 ${icon('top',16)}</button></div></div>`;
