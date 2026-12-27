@@ -7,23 +7,69 @@ const xml=read('sitemap.xml','utf8').trim();
 const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 assert(urls.includes(base)&&new Set(urls).size===urls.length);
 const hash=s=>createHash('sha256').update(s.replaceAll('\r\n','\n')).digest('hex');
-const versions={};
+const versions={}, bodyVersions={};
+// Keep deployment checks on the full file. Only page-specific content drives re-submission.
+function pageVersion(html,u){
+  const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+  if(!main)return hash(html);
+  const body=main[1].replace(/<aside class="(?:wx-side|story-side)"[^>]*>[\s\S]*?<\/aside>/gi,'')
+    .replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/gi,'');
+  const meta=html.match(/<title>[^<]*<\/title>|<meta name="(?:description|robots)"[^>]*>|<link rel="canonical"[^>]*>/gi);
+  const graph=[];
+  for(const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)){
+    const obj=JSON.parse(m[1]);
+    for(const n of obj['@graph']??[obj]){
+      if(n['@type']==='WebSite')continue;
+      if(n['@type']==='School'&&!['','about/','parents/','admissions/','contact/'].includes(u.slice(base.length)))continue;
+      graph.push(n);
+    }
+  }
+  return hash(JSON.stringify([meta,body.replace(/\s+/g,' ').trim(),graph]));
+}
 for(const u of urls){
   assert(u.startsWith(base)&&/^(?:[\w-]+\/)*$/.test(u.slice(base.length)));
-  versions[u]=hash(read(u.slice(base.length)+'index.html','utf8'));
+  const html=read(u.slice(base.length)+'index.html','utf8');
+  versions[u]=hash(html);
+  bodyVersions[u]=pageVersion(html,u);
 }
 if(process.argv.includes('--seed')){
   write(file,JSON.stringify({baidu:{},indexnow:versions},null,2)+'\n');process.exit(0);
 }
 const state=JSON.parse(read(file,'utf8'));
+// Backfill only from exact old receipts. Never create a receipt by migration.
+const content=state.contentV2??={baidu:{},indexnow:{}};
+let migrated=0;
+for(const k of ['baidu','indexnow'])for(const u of urls){
+  if(!content[k][u]&&state[k][u]===versions[u]){
+    content[k][u]=bodyVersions[u];migrated++;
+  }
+}
+function record(k,u){
+  state[k][u]=versions[u];
+  content[k][u]=bodyVersions[u];
+}
 function save(){
   write(file+'.tmp',JSON.stringify(state,null,2)+'\n');renameSync(file+'.tmp',file);
 }
 const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
 const priority=['','admissions/','post/transfer-spring/','contact/','about/','parents/','primary/','junior/'].map(p=>base+p);
 const ordered=[...new Set([...priority,...urls])].filter(u=>versions[u]);
+const focus=[
+  'post/fee/','teachers/','post/primary/','post/junior/','post/transition/',
+  'campus/','outcomes/','arts/','defense/','post/ccnu/',
+  'post/story-defense-curriculum/','baseball/','post/softball/','community/','history/',
+  'group/','post/family-meetings/','post/class-routines/','post/teaching/','life/',
+  'notices/','news/','chronicles/','chair/','post/midterm-awards/',
+  'post/learning-motivation/','post/seeing/','post/story-campus-visit/','gallery/','films/'
+].map(p=>base+p);
+const archive=new Set([
+  'post/plan/','post/policy/','post/story-menu-week-15/','post/story-menu-week-12/','post/story-menu-week-7/','post/story-enrolment-2026/','post/story-autumn-2026/','post/story-spring-2026/','post/story-autumn-2025-update/','post/story-autumn-2025-intake/',
+  'post/story-autumn-2025/','post/story-new-year-2025/','post/story-return-autumn-2024/','post/story-autumn-2024/','post/story-term-2023/','post/story-spring-2024/','post/story-holiday-safety/','post/story-cambridge-2022/','post/story-national-holiday-2026/','post/story-menu-week-2/'
+].map(p=>base+p));
+const baiduOrder=[...new Set([...priority,...focus,...urls.filter(u=>!archive.has(u)),...urls])]
+  .filter(u=>versions[u]);
 const queue=k=>{
-  const pending=ordered.filter(u=>state[k][u]!==versions[u]);
+  const pending=(k==='baidu'?baiduOrder:ordered).filter(u=>!state[k][u]||content[k][u]!==bodyVersions[u]);
   if(k!=='baidu')return pending;
   // Keep the existing priority within each group. Site-wide edits must not
   // spend the daily quota on updates while unseen URLs are still waiting.
@@ -72,7 +118,7 @@ async function baidu(){
     if(!r.ok||data.success!==batch.length||!Number.isSafeInteger(data.remain)||data.remain<0){
       report('百度未确认整批接收，HTTP '+r.status+'，错误类型 '+(['site error','token is not valid','not same site','not valid','over quota','site not verified'].includes(data.message)?data.message:'其他'));throw Error();
     }
-    for(const u of batch)state.baidu[u]=versions[u];
+    for(const u of batch)record('baidu',u);
     state.lastBaidu={day:today,remain:data.remain};
     if(!data.remain)state.exhausted=today;
     save();report('百度接收 '+batch.length+' 条，余额 '+data.remain);
@@ -88,12 +134,15 @@ async function indexnow(){
   await check(pending);
   const r=await request('https://api.indexnow.org/indexnow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host:new URL(base).hostname,key,keyLocation,urlList:pending})});
   assert([200,202].includes(r.status));
-  for(const u of pending)state.indexnow[u]=versions[u];
+  for(const u of pending)record('indexnow',u);
   save();report('IndexNow '+r.status+'，提交 '+pending.length+' 条');
 }
 report('地图 '+urls.length+' 条，百度待提交 '+queue('baidu').length+'，IndexNow 待提交 '+queue('indexnow').length);
+report('百度候选前十 '+queue('baidu').slice(0,10).map(u=>new URL(u).pathname).join(' '));
+report('匹配旧记录可迁移 '+migrated+' 项');
 if(process.argv.includes('--dry-run'))process.exit(0);
 await live(base+'sitemap.xml',hash(xml));
+if(migrated)save();
 for(const task of [baidu,indexnow]){
   try{await task()}catch(e){report(task.name+' 未完成，保留队列，'+e.name);process.exitCode=1}
 }
