@@ -22,7 +22,18 @@ function save(){
 const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
 const priority=['','admissions/','post/transfer-spring/','contact/','about/','parents/','primary/','junior/'].map(p=>base+p);
 const ordered=[...new Set([...priority,...urls])].filter(u=>versions[u]);
-const queue=k=>ordered.filter(u=>state[k][u]!==versions[u]);
+const queue=k=>{
+  const pending=ordered.filter(u=>state[k][u]!==versions[u]);
+  if(k!=='baidu')return pending;
+  // Keep the existing priority within each group. Site-wide edits must not
+  // spend the daily quota on updates while unseen URLs are still waiting.
+  const unseen=[],updates=[];
+  for(const u of pending){
+    if(Object.hasOwn(state.baidu,u))updates.push(u);
+    else unseen.push(u);
+  }
+  return unseen.concat(updates);
+};
 const report=s=>{
   console.log(s);
   if(process.env.GITHUB_STEP_SUMMARY)write(process.env.GITHUB_STEP_SUMMARY,s+'\n\n',{flag:'a'});
