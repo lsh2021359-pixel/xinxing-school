@@ -1,15 +1,15 @@
 {
   "baidu": {
-    "https://www.gzxxschool.cn/": "f32a356b2a0cf595ee6d7ca0374afc44619268346aa2b1f9325631513b328476",
-    "https://www.gzxxschool.cn/admissions/": "ea63c4ffff8d58568e368083a9bfd0be02759c17d4b033be59aed82083843648",
-    "https://www.gzxxschool.cn/post/transfer-spring/": "a41e468dbb04c07a12f1bf37f3c026d66565fc998d9e902ca80011423e1f7e9b",
-    "https://www.gzxxschool.cn/contact/": "3848137a29518758b15bb39b6a7a4fd91a44963547c452643539d8c70a5ec159",
-    "https://www.gzxxschool.cn/about/": "51bc8fb449a3bc57a6c757bc4174cbe16fc53c57d0a0f75166e8ec7919ccafe5",
-    "https://www.gzxxschool.cn/parents/": "a3f7e0dbb55760a51f2d6581a77a580f6b524054fd87e4018effcd1a0813559d",
-    "https://www.gzxxschool.cn/primary/": "43ad410cf4a03b472838794af1f9551276de4d826e2f66004986bfd4bf7947c6",
-    "https://www.gzxxschool.cn/junior/": "096ee349bb84d5b4cd4235a376e51c04c91529a27ac12989d82f98f55db460f1",
-    "https://www.gzxxschool.cn/study/": "a0086cde79d5967cd7e9a6163e10e5203f63ea459b4ad1e9ea0ecbf575b2f33a",
-    "https://www.gzxxschool.cn/programs/": "62871a988902741f765ab6f4a5ce473026aef432e8c47bfabdec2f094d3b890d"
+    "https://www.gzxxschool.cn/": "7fad42da65633799d716080fb062dfb573f2e6aac4662aeb8ada42cb3a1e2820",
+    "https://www.gzxxschool.cn/admissions/": "5e3e2df8241028a4454e16eb706e51cee2b2140a0d79f880a2cb933019171b30",
+    "https://www.gzxxschool.cn/post/transfer-spring/": "318f83c249a3d4739b8006654a778342e18759af275ea878a75a76419a16521e",
+    "https://www.gzxxschool.cn/contact/": "e206e991bb0af8c85d6d4aa780406dff644b8e5a087750f23658c4e36328b8ea",
+    "https://www.gzxxschool.cn/about/": "59d492c75c084817ca45e22d75e8108baaee0732bb1c78791e6f485f730f6806",
+    "https://www.gzxxschool.cn/parents/": "a03259e3728750bfbb00890f43a8cf8e1eb4c52cd99cfc430ba726787b22e91f",
+    "https://www.gzxxschool.cn/primary/": "50a3cb6c15cd56d91c8580c807788252e15061f745a99506494be84c7cdf1705",
+    "https://www.gzxxschool.cn/junior/": "fb6c30b555baa1dffaff203b581e4debfa2ac21d7d4561e7088c13ea447bec07",
+    "https://www.gzxxschool.cn/study/": "e4d4b90e4e8adb86503ba5420ebe36b6727948527a0aaa3ced250d3a60faaca5",
+    "https://www.gzxxschool.cn/programs/": "6655aa451a7d46d950e169fe383f0a3be56c861e47ef14c3e6deb398147a3065"
   },
   "indexnow": {
     "https://www.gzxxschool.cn/": "7fad42da65633799d716080fb062dfb573f2e6aac4662aeb8ada42cb3a1e2820",
@@ -132,8 +132,8 @@
     "https://www.gzxxschool.cn/post/story-menu-week-2/": "259f055ee84eb14df7c47baf6ae1462dada692f4fcc549f70074ed955d9ea4e7"
   },
   "lastBaidu": {
-    "day": "2026-12-26",
+    "day": "2026-12-27",
     "remain": 0
   },
-  "exhausted": "2026-12-26"
+  "exhausted": "2026-12-27"
 }
