@@ -9,7 +9,17 @@
     "https://www.gzxxschool.cn/primary/": "50a3cb6c15cd56d91c8580c807788252e15061f745a99506494be84c7cdf1705",
     "https://www.gzxxschool.cn/junior/": "fb6c30b555baa1dffaff203b581e4debfa2ac21d7d4561e7088c13ea447bec07",
     "https://www.gzxxschool.cn/study/": "e4d4b90e4e8adb86503ba5420ebe36b6727948527a0aaa3ced250d3a60faaca5",
-    "https://www.gzxxschool.cn/programs/": "6655aa451a7d46d950e169fe383f0a3be56c861e47ef14c3e6deb398147a3065"
+    "https://www.gzxxschool.cn/programs/": "6655aa451a7d46d950e169fe383f0a3be56c861e47ef14c3e6deb398147a3065",
+    "https://www.gzxxschool.cn/post/fee/": "ec9c421eaf52d508221bdff4f4dece94c57ed3ee5ce5d5affc4a878ae84f4b1a",
+    "https://www.gzxxschool.cn/teachers/": "45153347047da10a5204bbf92e98f7f3bce63a52ccd2e29ab705300d7d3665de",
+    "https://www.gzxxschool.cn/post/primary/": "bd4a79f2813693801c8c4f9ccc8d5c520e4e558bb86eac2604dd9451fd655459",
+    "https://www.gzxxschool.cn/post/junior/": "a2409304b3259740bdb01fe195813d9a1368f9133b35be7bed1ebf32c9e5c679",
+    "https://www.gzxxschool.cn/post/transition/": "5b6dc4f19de5beedf73d419178cdb1b6fb2fab39c94078de0c737ccb9cc622c9",
+    "https://www.gzxxschool.cn/campus/": "04ee4dde9c8f2184a18b2edd88073824a01a304684d54116fc187867d838a597",
+    "https://www.gzxxschool.cn/outcomes/": "900b42b5932306cc2bd284657c7171051e1da4d94ebd10de45e6fa8df3de8a5e",
+    "https://www.gzxxschool.cn/arts/": "964bf6eec1649b1bc50ce34634e22ad48f97b8025ba782467620fdd43697e1b5",
+    "https://www.gzxxschool.cn/defense/": "230a03e60e70fad9776236e4cba00a2c5f155d5bb246d060165e51b72259f76b",
+    "https://www.gzxxschool.cn/post/ccnu/": "25f028b3ddd7b0d91ed8e9b7572a70da0905ef6cea34d4c289d70f93d1e20547"
   },
   "indexnow": {
     "https://www.gzxxschool.cn/": "7fad42da65633799d716080fb062dfb573f2e6aac4662aeb8ada42cb3a1e2820",
@@ -132,10 +142,10 @@
     "https://www.gzxxschool.cn/post/story-menu-week-2/": "259f055ee84eb14df7c47baf6ae1462dada692f4fcc549f70074ed955d9ea4e7"
   },
   "lastBaidu": {
-    "day": "2026-12-27",
+    "day": "2026-12-28",
     "remain": 0
   },
-  "exhausted": "2026-12-27",
+  "exhausted": "2026-12-28",
   "contentV2": {
     "baidu": {
       "https://www.gzxxschool.cn/": "94a58103b0783be7e87c9e416b2f1091f64f9122ab89ced70db025e8fc9c6573",
@@ -147,7 +157,17 @@
       "https://www.gzxxschool.cn/primary/": "16fdf4768cbd1046cf9a9fc269eb5b454403377dea94f49ca9fbdf2168288b79",
       "https://www.gzxxschool.cn/junior/": "e4715835d3a9f45c0339e98622fee4a67690f0fe7bd032230785aac7caa8a395",
       "https://www.gzxxschool.cn/parents/": "540054f6ffb34596ef7932a7b141b89507e70d3687e27fa28cbe0eeb92db306a",
-      "https://www.gzxxschool.cn/post/transfer-spring/": "1f78e2f84f01a50b0e0646552ff4c1c5f8b8b1ab7f04d9799d11e251a15df118"
+      "https://www.gzxxschool.cn/post/transfer-spring/": "1f78e2f84f01a50b0e0646552ff4c1c5f8b8b1ab7f04d9799d11e251a15df118",
+      "https://www.gzxxschool.cn/post/fee/": "b861afb1252e55517b5f1f9e82c6bb3a90c10ed60b8e220d90b4ef8af93f78d0",
+      "https://www.gzxxschool.cn/teachers/": "a345f466a2a78323178a68b0ceac7367c2cc278f27160f14bcbd969d15b1d8f3",
+      "https://www.gzxxschool.cn/post/primary/": "81ac8b156d5a3b4245f9da561d0916985a70789b60103ed71b9f880867d48781",
+      "https://www.gzxxschool.cn/post/junior/": "8d5f4adab0a441bfeeb60d3ccd24bb7012c4be87f932a9df6b863527ea1e21fe",
+      "https://www.gzxxschool.cn/post/transition/": "af69da3b1ea4c55392b19dcf62fd05fb8c0616c8fc57f4586157898dbfdeb881",
+      "https://www.gzxxschool.cn/campus/": "cd201502ffc678bb45375f4360a7634c862b9d6648d312de1ce03809e9acbb77",
+      "https://www.gzxxschool.cn/outcomes/": "8dcace8cfd78a04347fb199dace571a730d9ec68f4e4809fa1e3d5f413007360",
+      "https://www.gzxxschool.cn/arts/": "09bd6df2e8d86436d9b2d9aea2442d27b4e30ed6910940a0a33874a34f7c879a",
+      "https://www.gzxxschool.cn/defense/": "d4f1fbc8a5c1113347ee479a651c2fbf80aa991a0564cb25339f1deab4cf865a",
+      "https://www.gzxxschool.cn/post/ccnu/": "6ed5130261c82ed9f96a9f94aedc91a064406ad65030d21f7154fee56c93025a"
     },
     "indexnow": {
       "https://www.gzxxschool.cn/": "94a58103b0783be7e87c9e416b2f1091f64f9122ab89ced70db025e8fc9c6573",
