@@ -19,7 +19,17 @@
     "https://www.gzxxschool.cn/outcomes/": "900b42b5932306cc2bd284657c7171051e1da4d94ebd10de45e6fa8df3de8a5e",
     "https://www.gzxxschool.cn/arts/": "964bf6eec1649b1bc50ce34634e22ad48f97b8025ba782467620fdd43697e1b5",
     "https://www.gzxxschool.cn/defense/": "230a03e60e70fad9776236e4cba00a2c5f155d5bb246d060165e51b72259f76b",
-    "https://www.gzxxschool.cn/post/ccnu/": "25f028b3ddd7b0d91ed8e9b7572a70da0905ef6cea34d4c289d70f93d1e20547"
+    "https://www.gzxxschool.cn/post/ccnu/": "25f028b3ddd7b0d91ed8e9b7572a70da0905ef6cea34d4c289d70f93d1e20547",
+    "https://www.gzxxschool.cn/post/story-defense-curriculum/": "f62049a0ef6f552e37af5a9558de23635e1842862ad763924919fbade79bb5c1",
+    "https://www.gzxxschool.cn/baseball/": "e2fbc078a35d243b7a803a6e198b7e681c55e8fbe4238da47ac680a5d4dde6e0",
+    "https://www.gzxxschool.cn/post/softball/": "3b44163a0d0297538cf2703872a3a579c051255157ed0796e989d16675052cca",
+    "https://www.gzxxschool.cn/community/": "3ff623c09333b1e00a8b999da89dac35cb0a68b06e0dd203e08aa2bf9c95cd15",
+    "https://www.gzxxschool.cn/history/": "2a6f332ccc03fb86556ee501049619072dafda375aed08ac30a1c569b1b0b761",
+    "https://www.gzxxschool.cn/group/": "c39a049d6bf5d8bfed773e8268e93a27f3761a73f597f4195387d43b67360131",
+    "https://www.gzxxschool.cn/post/family-meetings/": "7f718e11b0569256effbff151ce541e8dffd59ba9932a872d2070e789aa3b5af",
+    "https://www.gzxxschool.cn/post/class-routines/": "f7240c632b73502fcd81fcbb20266645ab9ac1ff5eed7d3c4252d322289d1862",
+    "https://www.gzxxschool.cn/post/teaching/": "082e3ee93a0854839ad14dde9d2ded3cf8ec0535fc4e1eae745e0a17aa82fd8d",
+    "https://www.gzxxschool.cn/life/": "192d470da90fa0779f080f1269107008d627c87639bddb6d0df2a5a834779a4f"
   },
   "indexnow": {
     "https://www.gzxxschool.cn/": "7fad42da65633799d716080fb062dfb573f2e6aac4662aeb8ada42cb3a1e2820",
@@ -142,10 +152,10 @@
     "https://www.gzxxschool.cn/post/story-menu-week-2/": "259f055ee84eb14df7c47baf6ae1462dada692f4fcc549f70074ed955d9ea4e7"
   },
   "lastBaidu": {
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "remain": 0
   },
-  "exhausted": "2026-12-28",
+  "exhausted": "2026-12-29",
   "contentV2": {
     "baidu": {
       "https://www.gzxxschool.cn/": "94a58103b0783be7e87c9e416b2f1091f64f9122ab89ced70db025e8fc9c6573",
@@ -167,7 +177,17 @@
       "https://www.gzxxschool.cn/outcomes/": "8dcace8cfd78a04347fb199dace571a730d9ec68f4e4809fa1e3d5f413007360",
       "https://www.gzxxschool.cn/arts/": "09bd6df2e8d86436d9b2d9aea2442d27b4e30ed6910940a0a33874a34f7c879a",
       "https://www.gzxxschool.cn/defense/": "d4f1fbc8a5c1113347ee479a651c2fbf80aa991a0564cb25339f1deab4cf865a",
-      "https://www.gzxxschool.cn/post/ccnu/": "6ed5130261c82ed9f96a9f94aedc91a064406ad65030d21f7154fee56c93025a"
+      "https://www.gzxxschool.cn/post/ccnu/": "6ed5130261c82ed9f96a9f94aedc91a064406ad65030d21f7154fee56c93025a",
+      "https://www.gzxxschool.cn/post/story-defense-curriculum/": "943b7accdaa0fe8d6f13d00045a3d10a3b21d08df1a9ffaa8016d87bd332c53b",
+      "https://www.gzxxschool.cn/baseball/": "61a0f9cd95aed2e2c24b872f3af1fe7248cedea26b4cd0094e283f8c0e9d57bd",
+      "https://www.gzxxschool.cn/post/softball/": "e9af640fca534c052c9afaaeb0457d771d4b9ecbdbf4a9b8b52bdbc6432a9322",
+      "https://www.gzxxschool.cn/community/": "b9a87ddf926c67e0c5cf6c7231df7b39a6032d4d723dfb7762d4d01ae2f3eeef",
+      "https://www.gzxxschool.cn/history/": "fea6d1fa6c02f9c3dc6d7169eba4c621e4571cf3a6890d1b1981db5dee202a98",
+      "https://www.gzxxschool.cn/group/": "48acab2746343eb5b012728b7976af8de48a12e152f44cdff3a2e23b5b3c2e1e",
+      "https://www.gzxxschool.cn/post/family-meetings/": "fd709ca70656cc038557db6f1888a8d8466ed017d60210dfb2b0b51dce653a44",
+      "https://www.gzxxschool.cn/post/class-routines/": "38eb4660dbcfc022d977ef8b6eab84d6c55786ec3e83d8cd06346124ab74c735",
+      "https://www.gzxxschool.cn/post/teaching/": "a01b09d22a5fcef1dd0cec63b9772ebc08ce5f855c83dec8b69c70e321fed90f",
+      "https://www.gzxxschool.cn/life/": "6e73ae850c8c2e1a665caa620659474477b70c5c4523d8d292a6a78b3d50bb04"
     },
     "indexnow": {
       "https://www.gzxxschool.cn/": "94a58103b0783be7e87c9e416b2f1091f64f9122ab89ced70db025e8fc9c6573",
