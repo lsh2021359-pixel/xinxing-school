@@ -49,7 +49,17 @@
     "https://www.gzxxschool.cn/post/clay/": "6094afcdd7dac38a55571fe92d6f1b4bf772b8327c0c0fc04ee958086503092a",
     "https://www.gzxxschool.cn/post/forest-study/": "2642b9ab0cd9ea0f605082eea05e12a6b663284783b2676f51b9eb5c97460521",
     "https://www.gzxxschool.cn/post/nanshan-weekend/": "93c3a830ec923fda0eecf4fdd67ad1253a44eaf84fe6dda6d4c8dcc49417a7ae",
-    "https://www.gzxxschool.cn/post/holiday-stories/": "f28ad5ec58012d8436f3e80d9deae86e6781da92680c4fe97c80fdab2cff6560"
+    "https://www.gzxxschool.cn/post/holiday-stories/": "f28ad5ec58012d8436f3e80d9deae86e6781da92680c4fe97c80fdab2cff6560",
+    "https://www.gzxxschool.cn/post/poetry-contest/": "dac49653750e02426c1b84471cf174b4684c284ea8c02e9a834316a7153a0c01",
+    "https://www.gzxxschool.cn/post/september-growth/": "8c1931f8c7ffcfc465ae070765f317be2571094092abb596ad9ccdc2ee9cd96b",
+    "https://www.gzxxschool.cn/post/october-teachers/": "8dd7e967d4a46ad4478139c92d4234255dde46cc855b27fff9d3920d84bd65e5",
+    "https://www.gzxxschool.cn/post/memorial-day/": "e7a14bb24df10926e89066ec89ac2cc9fd9f44c02495c36d33db3f06f043fd5e",
+    "https://www.gzxxschool.cn/post/growing-up/": "083c4277c3de6cee153a3db27adc4370de5e1088cbe35134f5638f2680854c75",
+    "https://www.gzxxschool.cn/post/traffic-safety/": "46735c9f179531b7695f4e90bca352e78f0c0c12f14d22af33282133bc159c6c",
+    "https://www.gzxxschool.cn/post/teachers-day/": "66a1bef307ad047c91a67a8e69312bad8e5856ade25796527a8721a40f1d2ef6",
+    "https://www.gzxxschool.cn/post/autumn-opening/": "901a43bac1e9ea942c7d15bcf224b27f65beff322831502886db13785e6c9529",
+    "https://www.gzxxschool.cn/post/visitors/": "69affb3e50e0089ec5abcdd139b8b178530902e1eace38ca234e6807a4ca1303",
+    "https://www.gzxxschool.cn/post/story-chongyang/": "e63f7768e0cc56df6dce8e09a2bfc3c4ffeb5d0ef52269be4e490f1f4168aae3"
   },
   "indexnow": {
     "https://www.gzxxschool.cn/": "7fad42da65633799d716080fb062dfb573f2e6aac4662aeb8ada42cb3a1e2820",
@@ -172,10 +182,10 @@
     "https://www.gzxxschool.cn/post/story-menu-week-2/": "259f055ee84eb14df7c47baf6ae1462dada692f4fcc549f70074ed955d9ea4e7"
   },
   "lastBaidu": {
-    "day": "2026-12-31",
+    "day": "2027-01-01",
     "remain": 0
   },
-  "exhausted": "2026-12-31",
+  "exhausted": "2027-01-01",
   "contentV2": {
     "baidu": {
       "https://www.gzxxschool.cn/": "94a58103b0783be7e87c9e416b2f1091f64f9122ab89ced70db025e8fc9c6573",
@@ -227,7 +237,17 @@
       "https://www.gzxxschool.cn/post/clay/": "55ea55f49d900d33a04ea9febff9317d83db909581e81f749c66df1a2bc50506",
       "https://www.gzxxschool.cn/post/forest-study/": "3b402bf71e9175b4c24af2c8120821e7568c5df3763c04d56232e3331322a7bd",
       "https://www.gzxxschool.cn/post/nanshan-weekend/": "b809948846f12ea13ba80563b692f3a7350b9fee515f0a5128aa944c9b59b8c0",
-      "https://www.gzxxschool.cn/post/holiday-stories/": "94252b213f6652ddfbfc46142440b95e85211c2f36f5447d7ad17aa55cbca11a"
+      "https://www.gzxxschool.cn/post/holiday-stories/": "94252b213f6652ddfbfc46142440b95e85211c2f36f5447d7ad17aa55cbca11a",
+      "https://www.gzxxschool.cn/post/poetry-contest/": "607bfad5962893acdad2a18af7509713d34a211e67632652d9a275cead954abc",
+      "https://www.gzxxschool.cn/post/september-growth/": "d60bf7f179a13a62911cb7978b9d2c6897cec776b24ac564119835789813575e",
+      "https://www.gzxxschool.cn/post/october-teachers/": "57b4b4055eb8940d9a7dc3ede0b22882232827a084abd9b01057cbb7f35fe147",
+      "https://www.gzxxschool.cn/post/memorial-day/": "820e567e3d127117d7ba28f1fba6a939615ad7352fe2e97f8f2ec4148c105ba5",
+      "https://www.gzxxschool.cn/post/growing-up/": "b2581a64984516ad2c5a5908913bc52c46e535b456b04e3b358c679f66e15449",
+      "https://www.gzxxschool.cn/post/traffic-safety/": "65fce616be8c44ffbda23e52f99c674d2acb0f10263eca499f83a5d37dffda8e",
+      "https://www.gzxxschool.cn/post/teachers-day/": "168680054becb6ae0c416b60e2745e0797fe100c56e89ba80a8a83c8eb8a15fe",
+      "https://www.gzxxschool.cn/post/autumn-opening/": "d4eafc19c7cadef34924681fe62025f2e89e0b175af17d9c86bef3d131d441b6",
+      "https://www.gzxxschool.cn/post/visitors/": "5ef584b5b1be150344f4c7c0a41c2502a4114cee89e36db54648947525e8cee4",
+      "https://www.gzxxschool.cn/post/story-chongyang/": "7d9f7a53e1d4db95ccd7beef5b080d52393983b83a9da79655e9d20d8a003fa0"
     },
     "indexnow": {
       "https://www.gzxxschool.cn/": "94a58103b0783be7e87c9e416b2f1091f64f9122ab89ced70db025e8fc9c6573",
